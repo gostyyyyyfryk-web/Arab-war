@@ -4135,6 +4135,43 @@ MS.unshift({id:'cp1',n:'هاجم تل الصقور في الحملة وحرّر�
 if(!S._gift2){S._gift2=1;if(lvl()<10){S.u.tnk=(S.u.tnk||0)+1;save();setTimeout(()=>toast('🎁 هدية المبتدئين: أُضيفت مدرعة قتال إلى جيشك'),5200)}}
 /* v126: زر المهام أصغر وخانة الذهب أعرض */
 document.head.insertAdjacentHTML('beforeend',`<style>#qb{width:44px!important;min-width:44px!important;flex:none!important;font-size:9.5px!important;padding:0 2px!important;line-height:1.15!important}#hud .res:has(#g){flex:1.45 1 0!important}#hud .res:has(#cr),#hud .res:has(#en){flex:.9 1 0!important}</style>`);
+/* ===== v127: حساب سحابي (Firebase) — دخول تلقائي كضيف + ربط Google + حفظ التقدم على السيرفر ===== */
+const FB_CFG={apiKey:"AIzaSyBwj6M-hayd7jXmmnW5G8zIzbdzDqyIVxM",authDomain:"arab-war-18174.firebaseapp.com",projectId:"arab-war-18174",storageBucket:"arab-war-18174.firebasestorage.app",messagingSenderId:"1043843626114",appId:"1:1043843626114:web:2cc165bf718473d0ae309b"};
+const FB_V='10.14.1';
+const CLOUD={ok:false,user:null,db:null,lastUp:0,lastSig:'',busy:false,err:''};
+function fbLoad(){const L=['app','auth','firestore'].map(n=>`https://www.gstatic.com/firebasejs/${FB_V}/firebase-${n}-compat.js`);
+ return L.reduce((p,src)=>p.then(()=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})),Promise.resolve())}
+function cloudData(){let pw=0;try{pw=myPower()}catch(e){}
+ return {d:JSON.stringify(S),ts:S.ts||Date.now(),n:S.name||'القائد',lv:lvl(),pw,bat:S.bat?S.bat.n:null,u:S.u||{},av:S.av||0,up:firebase.firestore.FieldValue.serverTimestamp(),v:1}}
+async function cloudUp(force){if(!CLOUD.ok||!CLOUD.user||CLOUD.busy||VISIT)return;const js=JSON.stringify(S);if(!force&&js===CLOUD.lastSig)return;if(js.length>900000)return;
+ CLOUD.busy=true;try{await CLOUD.db.collection('players').doc(CLOUD.user.uid).set(cloudData());CLOUD.lastSig=js;CLOUD.lastUp=Date.now();CLOUD.err=''}catch(e){CLOUD.err=e.code||e.message}finally{CLOUD.busy=false;cloudUI()}}
+function cloudApply(obj){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,obj);window.__ok=1;S.ts=Date.now();try{saveSec(S)}catch(e){}toast('☁️ تم تحميل تقدمك من السيرفر');setTimeout(()=>location.reload(),900)}
+async function cloudSync(forceRemote){if(!CLOUD.user)return;try{const snap=await CLOUD.db.collection('players').doc(CLOUD.user.uid).get();
+ if(snap.exists){const r=snap.data();const R=r.ts||0,Lt=S.ts||0;let obj=null;try{obj=JSON.parse(r.d)}catch(e){}
+  if(obj&&(forceRemote||R>Lt+5000)){cloudApply(obj);return}}
+ await cloudUp(true)}catch(e){CLOUD.err=e.code||e.message;cloudUI()}}
+async function cloudInit(){try{await fbLoad();firebase.initializeApp(FB_CFG);CLOUD.db=firebase.firestore();try{CLOUD.db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
+ CLOUD.ok=true;const auth=firebase.auth();
+ auth.onAuthStateChanged(async u=>{CLOUD.user=u;cloudUI();if(u){await cloudSync(!!window._cloudSwitch);window._cloudSwitch=0}else{try{await auth.signInAnonymously()}catch(e){CLOUD.err=e.code||e.message;cloudUI()}}});
+ }catch(e){CLOUD.err='offline';cloudUI()}}
+async function cloudGoogle(){if(!CLOUD.ok)return toast('⚠️ لا يوجد اتصال بالسيرفر');const auth=firebase.auth(),prov=new firebase.auth.GoogleAuthProvider();
+ try{if(auth.currentUser&&auth.currentUser.isAnonymous){await auth.currentUser.linkWithPopup(prov);toast('✅ تم ربط حسابك بـ Google — تقدمك محفوظ');await cloudUp(true);cloudUI()}else{window._cloudSwitch=1;await auth.signInWithPopup(prov)}}
+ catch(e){if(e.code=='auth/credential-already-in-use'&&e.credential){if(confirm('هذا الحساب مرتبط بتقدّم محفوظ سابقاً. هل تريد تحميله؟ (سيُستبدل التقدم الحالي على هذا الجهاز)')){window._cloudSwitch=1;await auth.signInWithCredential(e.credential)}}
+  else if(e.code=='auth/operation-not-supported-in-this-environment'||e.code=='auth/popup-blocked'||/disallowed|webview/i.test(e.message||''))toast('⚠️ تسجيل Google غير متاح داخل هذا التطبيق حالياً — تقدمك محفوظ تلقائياً كضيف');
+  else if(e.code!='auth/popup-closed-by-user'&&e.code!='auth/cancelled-popup-request')toast('⚠️ تعذّر الربط: '+(e.code||e.message))}}
+async function cloudOut(){if(!CLOUD.ok)return;if(!confirm('تسجيل الخروج من حساب Google؟ سيستمر اللعب كضيف على هذا الجهاز.'))return;await cloudUp(true);await firebase.auth().signOut()}
+function cloudUI(){const r=document.querySelector('#sett [data-cloud]');if(!r)return;const u=CLOUD.user,g=u&&!u.isAnonymous;
+ const st=!CLOUD.ok?(CLOUD.err=='offline'?'🔴 غير متصل':'⏳ جارٍ الاتصال...'):!u?'⏳ جارٍ الدخول...':g?'🟢 مرتبط بـ Google'+(u.email?' · '+u.email:''):'🟡 ضيف (محفوظ على هذا الجهاز)';
+ const when=CLOUD.lastUp?' · آخر حفظ '+new Date(CLOUD.lastUp).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}):'';
+ r.innerHTML=`<div class="cl1"><b>☁️ الحساب والحفظ السحابي</b><small>${st}${when}${CLOUD.err&&CLOUD.ok?' · ⚠️ '+CLOUD.err:''}</small></div><div class="cl2">${g?'<button data-cl="out">تسجيل خروج</button>':'<button data-cl="g" class="gg">🔗 ربط حساب Google</button>'}<button data-cl="up">💾 حفظ الآن</button></div>`}
+settUI=(function(prev){return function(){prev();const sb=$('sett').querySelector('.sbox');if(!sb)return;if(!sb.querySelector('[data-cloud]'))sb.insertAdjacentHTML('afterbegin','<div class="srow cld" data-cloud="1"></div>');cloudUI()}})(settUI);
+$('sett').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cl]');if(!b)return;snd('click');const a=b.dataset.cl;if(a=='g')cloudGoogle();else if(a=='out')cloudOut();else if(a=='up'){cloudUp(true).then(()=>toast(CLOUD.err?'⚠️ تعذّر الحفظ':'☁️ تم الحفظ على السيرفر'))}});
+document.head.insertAdjacentHTML('beforeend',`<style>.srow.cld{flex-direction:column;align-items:stretch!important;gap:8px;padding:10px!important;border-radius:12px;background:linear-gradient(#173f66,#0c2645);border:1px solid #d9b45a88}
+.cl1{display:flex;flex-direction:column;gap:2px}.cl1 b{color:#ffe27a;font-size:14px}.cl1 small{color:#b9d4ea;font-size:11px;line-height:1.5}
+.cl2{display:flex;gap:6px}.cl2 button{flex:1;padding:8px 4px;border-radius:10px;border:1px solid #6aa7d8;background:#0c2645;color:#fff;font-family:inherit;font-size:12.5px;font-weight:bold}.cl2 .gg{background:#fff;color:#222;border-color:#ddd}</style>`);
+setInterval(()=>cloudUp(false),90000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudUp(false)});
+setTimeout(cloudInit,1500);
 hud();checkQ();requestAnimationFrame(frame);
 
 
