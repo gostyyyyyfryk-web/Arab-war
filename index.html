@@ -4112,9 +4112,9 @@ campUI=(function(prev){return function(){prev();try{const p=$('camp'),c=$('cpc')
  const xy=CPXY[i];if(!xy)return;const pr=p.getBoundingClientRect(),cr=c.getBoundingClientRect();const x=cr.left-pr.left+xy[0]*cr.width,y=cr.top-pr.top+p.scrollTop+xy[1]*cr.height-cr.height*.075;
  p.insertAdjacentHTML('beforeend',`<button id="cpatk" style="left:${x}px;top:${y}px">⚔️ هجوم</button>`);$('cpatk').onclick=e=>{e.stopPropagation();const g=p.querySelector('[data-cpgo]');if(g)g.click()}}catch(e){}}})(campUI);
 /* هدية المبتدئين: طائرة سعودية + دبابة مصرية */
-if(!S._gift1){S._gift1=1;if(lvl()<10){S.u.ksa=(S.u.ksa||0)+1;S.u.Tegy=(S.u.Tegy||0)+1;S.u.tnk=(S.u.tnk||0)+1;S._gift2=1;try{if(S.hl){}}catch(e){}save();
- setTimeout(()=>{const k=document.createElement('div');k.id='gftm';k.innerHTML=`<div class="gfb"><h3>🎁 هدية المبتدئين</h3><p>مرحباً بك أيها القائد! هديتك للبداية:</p><div class="gfu"><div><canvas width="200" height="180" data-g="ksa"></canvas><b>${UN.find(u=>u.k=='ksa').n}</b><small>⚡ قوة ${upw(UN.find(u=>u.k=='ksa'))}</small></div><div><canvas width="200" height="180" data-g="Tegy"></canvas><b>${UN.find(u=>u.k=='Tegy').n}</b><small>⚡ قوة ${upw(UN.find(u=>u.k=='Tegy'))}</small></div><div><canvas width="200" height="180" data-g="tnk"></canvas><b>${UN.find(u=>u.k=='tnk').n}</b><small>⚡ قوة ${upw(UN.find(u=>u.k=='tnk'))}</small></div></div><button id="gfok">استلام 🎖️</button></div>`;$('wrap').appendChild(k);
-  k.querySelectorAll('canvas[data-g]').forEach(c=>c.getContext('2d').drawImage(SP[c.dataset.g],0,0,200,180));$('gfok').onclick=()=>{k.remove();snd('click');toast('🎖️ أُضيفت الطائرة والدبابة والمدرعة إلى جيشك')}},4800)}}
+if(!S._gift1){S._gift1=1;if(lvl()<10){S.u.ksa=(S.u.ksa||0)+1;S.u.Tegy=(S.u.Tegy||0)+1;S.u.tnk=(S.u.tnk||0)+1;S.u.bmb=(S.u.bmb||0)+1;S.pw=S.pw||{};S.pw.nuke=(S.pw.nuke||0)+2;S.pw.tox=(S.pw.tox||0)+1;S.pw.srk=(S.pw.srk||0)+4;S.pw.msl=(S.pw.msl||0)+2;S._gift2=1;S._gift3=1;try{if(S.hl){}}catch(e){}save();
+ setTimeout(()=>{const k=document.createElement('div');k.id='gftm';k.innerHTML=`<div class="gfb"><h3>🎁 هدية المبتدئين</h3><p>مرحباً بك أيها القائد! هديتك للبداية:</p><div class="gfu"><div><canvas width="200" height="180" data-g="ksa"></canvas><b>${UN.find(u=>u.k=='ksa').n}</b><small>⚡ قوة ${upw(UN.find(u=>u.k=='ksa'))}</small></div><div><canvas width="200" height="180" data-g="Tegy"></canvas><b>${UN.find(u=>u.k=='Tegy').n}</b><small>⚡ قوة ${upw(UN.find(u=>u.k=='Tegy'))}</small></div><div><canvas width="200" height="180" data-g="tnk"></canvas><b>${UN.find(u=>u.k=='tnk').n}</b><small>⚡ قوة ${upw(UN.find(u=>u.k=='tnk'))}</small></div><div><canvas width="200" height="180" data-g="bmb"></canvas><b>${UN.find(u=>u.k=='bmb').n}</b><small>⚡ قوة ${upw(UN.find(u=>u.k=='bmb'))}</small></div></div><div class="gfw">${[['nuke',2],['tox',1],['srk',4],['msl',2]].map(([k,n])=>`<div><canvas width="96" height="96" data-pw="${k}"></canvas><em>×${n}</em><small>${PWK(k).n}</small></div>`).join('')}</div><button id="gfok">استلام 🎖️</button></div>`;$('wrap').appendChild(k);
+  k.querySelectorAll('canvas[data-g]').forEach(c=>c.getContext('2d').drawImage(SP[c.dataset.g],0,0,200,180));k.querySelectorAll('canvas[data-pw]').forEach(c=>{try{pwArt(c,c.dataset.pw)}catch(e){}});$('gfok').onclick=()=>{k.remove();snd('click');toast('🎖️ أُضيفت الهدايا إلى جيشك وأسلحتك الخاصة')}},4800)}}
 document.head.insertAdjacentHTML('beforeend',`<style>#gftm{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:#000b}
 .gfb{width:90%;max-width:400px;padding:16px 12px;border-radius:16px;background:radial-gradient(ellipse at 50% 0,#4a3510,#14110c 70%);border:2px solid #f0c75e;text-align:center;box-shadow:0 0 30px #ffd24d55}
 .gfb h3{margin:0;color:#ffe27a;font-size:21px;text-shadow:0 2px 3px #000}.gfb p{color:#d9c9a0;font-size:13px;margin:6px 0 10px}
@@ -4276,6 +4276,94 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 
 /* v130: PWA */
 try{if('serviceWorker' in navigator&&location.protocol=='https:'&&/workers\.dev|arab/i.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+/* ===== v131: ملاءمة شاشة التطبيق (TWA ملء الشاشة) + زر رجوع للمكافآت اليومية ===== */
+document.head.insertAdjacentHTML('beforeend',`<style>
+html,body{height:100%;overflow:hidden}
+#wrap{height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important}
+#bat #cm{height:calc(100dvh - 330px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important}
+#dlyback{display:block;width:calc(100% - 24px);margin:8px 12px 0;padding:11px;border-radius:12px;border:1px solid #8a6a2a;background:linear-gradient(#3a2c10,#1e1606);color:#ffe9a8;font-family:inherit;font-size:15px;font-weight:bold}
+#dly #dlyx{display:none!important}
+</style>`);
+(function(){const c=$('dlyc');if(c&&!$('dlyback')){c.insertAdjacentHTML('afterend','<button id="dlyback">❮ رجوع</button>');$('dlyback').onclick=e=>{e.stopPropagation();snd('click');$('dly').style.display='none'}}})();
+
+/* ===== v132: إخفاء الوحدة عند نفادها، قاذفة شبحية للمبتدئين، تبرع بلا حد في حرب الكتائب، بطاقات أعضاء فاخرة ===== */
+buildUB=function(){const ub=$('ub');if(!B2||!ub)return;const ks=Object.keys(B2.avail).filter(k=>B2.avail[k]>0);if(B2.sel&&!(B2.avail[B2.sel]>0))B2.sel=ks[0]||null;
+ ub.innerHTML=ks.map(k=>{const u=UN.find(x=>x.k==k);return `<div class="ucd ${B2.sel==k?'on':''}" data-k="${k}"><canvas width="100" height="90"></canvas><b>${B2.avail[k]}</b><div>${u.n}</div></div>`}).join('');
+ ub.querySelectorAll('canvas').forEach(cn=>{const sp=SP[cn.parentNode.dataset.k];if(sp)cn.getContext('2d').drawImage(sp,0,0,100,90)})};
+donate=function(k,n){const W=S.war;if(!W)return;W.myN=W.myN||0;const have=S.u[k]||0;n=n=='all'?have:Math.min(+n,have);if(n<=0)return;
+ const u=UN.find(x=>x.k==k);S.u[k]=have-n;W.my[k]=(W.my[k]||0)+n;W.myN+=n;const p=n*upw(u);W.myP+=p;S.bat.dn+=p;toast('🎁 تبرعت بـ '+n+' × '+u.n+' (+'+fmt(p)+' قوة)');snd('build');checkPromo();save();hud();batUI()};
+batUI=(function(prev){return function(){prev();const P=$('bat');if(!P||!S.bat)return;
+ if(btab=='war'&&S.war){const t=[...P.querySelectorAll('.ttl')].find(e=>e.textContent.indexOf('تبرّع من مخزنك')==0);if(t)t.innerHTML=`تبرّع من مخزنك · تبرعت بـ <b style="color:#ffd24d">${S.war.myN||0}</b> وحدة · <span style="color:#7ee787">بدون حد ♾️</span>`;
+  P.querySelectorAll('[data-don]').forEach(b=>{const k=b.dataset.don.split(':')[0];b.disabled=!((S.u[k]||0)>0)})}
+ if(btab=='mem'){P.querySelectorAll('.mrow').forEach((row,idx)=>{if(row.classList.contains('mc3'))return;const rk=row.querySelector('.rk'),rkH=rk?rk.outerHTML:'',rc=rk?rk.style.color:'#6aa7d8';
+   if(idx==0&&!row.dataset.mp){const sp=row.querySelector('span');const tx=sp?sp.textContent:'';const lv=(tx.match(/مستوى\s*(\d+)/)||[])[1]||lvl(),pw=(tx.match(/قوة\s*([\d.,KMk]+)/)||[])[1]||'';
+    row.className='mrow mc3 me';row.style.setProperty('--rc',rc);row.innerHTML=`<div class="mav3"><img src="${avURL(S.av||0)}"></div><div class="mn3"><b>${esc(S.name||'القائد')} <small>(أنت)</small></b>${rkH}</div><div class="ml3"><em>Lv ${lv}</em><small>⚡ ${pw}</small></div>`;return}
+   const s1=row.children[0],ma=row.querySelector('.ma');if(!s1||!ma)return;const nm=s1.textContent.replace(rk?rk.textContent:'','').trim(),lv=(ma.textContent.match(/مستوى\s*(\d+)/)||[])[1]||'';const btns=[...ma.querySelectorAll('button')].map(b=>b.outerHTML).join('');
+   row.classList.add('mc3');row.style.setProperty('--rc',rc);row.innerHTML=`<div class="mav3"><img src="${avURL(hashAv(nm))}"></div><div class="mn3"><b>${esc(nm)}</b>${rkH}</div><div class="ml3"><em>Lv ${lv}</em>${btns?`<span class="mb3">${btns}</span>`:''}</div>`})}}})(batUI);
+document.head.insertAdjacentHTML('beforeend',`<style>
+.gfu{flex-wrap:wrap}.gfu>div{flex:1 1 40%}
+#bat .mrow.mc3{display:flex;align-items:center;gap:10px;margin:6px 8px;padding:8px 10px;border-radius:14px;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);border-inline-start:4px solid var(--rc);background:linear-gradient(100deg,color-mix(in srgb,var(--rc) 22%,#0c2340),#0b1f38 55%,#08172a);box-shadow:0 3px 10px #0007,inset 0 1px 0 #ffffff14}
+#bat .mrow.mc3.me{border-color:#ffd24d;border-inline-start-color:#ffd24d;background:linear-gradient(100deg,#5a4510,#2a2008 55%,#14110a);box-shadow:0 0 14px #ffd24d33,0 3px 10px #0007}
+.mav3{flex:none;width:52px;height:52px;padding:3px;border-radius:14px;background:conic-gradient(from 40deg,#fff3c4,#d9a52a,#7a5510,#ffe08a,#b8860b,#fff3c4);box-shadow:0 0 0 1.5px var(--rc),0 0 10px color-mix(in srgb,var(--rc) 60%,transparent),0 2px 6px #000a;position:relative}
+.mav3::after{content:'';position:absolute;inset:3px;border-radius:11px;box-shadow:inset 0 0 0 1.5px #0008,inset 0 2px 6px #fff3;pointer-events:none}
+.mav3 img{width:100%;height:100%;border-radius:11px;display:block;background:#0d2236}
+.mn3{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}.mn3 b{color:#fff;font-size:15px;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.mn3 b small{color:#ffd24d;font-size:11px}
+.mn3 .rk{font-size:11px!important}
+.ml3{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}.ml3 em{font-style:normal;font-weight:900;font-size:13px;color:#ffe08a;background:#0007;border:1px solid #ffd24d55;border-radius:8px;padding:2px 8px}.ml3 small{color:#7ee787;font-weight:bold;font-size:12px}
+.mb3{display:flex;gap:5px}.mb3 button{width:32px;height:30px;padding:0!important;border-radius:9px!important;font-size:14px!important}
+#bat .mb3 button{background:linear-gradient(#2f78b8,#173f6a)!important;border:1.5px solid #8cc4ef!important;color:#fff!important;box-shadow:0 2px 4px #0008}#bat .mb3 button.kk{background:linear-gradient(#e0473a,#8a1410)!important;border-color:#ffb3a8!important}
+</style>`);
+
+/* ===== v133: تصنيف الأقوى فاخر بالصور، متصدرو التبرع كبطاقات، صفوف تبرع فاخرة ===== */
+topOpen=async function(){let m=$('topm');if(!m){document.body.insertAdjacentHTML('beforeend','<div id="topm"><div class="tb2"></div></div>');m=$('topm');m.onclick=e=>{if(e.target===m||e.target.dataset.x)m.style.display='none'}}
+ const b=m.querySelector('.tb2');m.style.display='flex';const H='<div class="th3"><span>🏆</span><b>أقوى القادة</b><small>ترتيب حقيقي حسب قوة الجيش</small></div>';
+ if(!onl()){b.innerHTML=H+'<p class="te">⚠️ يحتاج اتصال بالسيرفر — افتح اللعبة من الرابط الرسمي</p><button data-x="1">إغلاق</button>';return}
+ b.innerHTML=H+'<p class="te">⏳ جارٍ التحميل...</p>';
+ try{const q=await CLOUD.db.collection('players').orderBy('pw','desc').limit(30).get();let i=0,mx=0,rows='';const L=[];q.forEach(doc=>{const d=doc.data();L.push([doc.id,d]);mx=Math.max(mx,d.pw|0)});
+  L.forEach(([id,d])=>{const me=id===CLOUD.user.uid;i++;rows+=`<div class="lb3 ${i<=3?'t'+i:''} ${me?'me':''}"><span class="lbr">${i<=3?['🥇','🥈','🥉'][i-1]:i}</span><div class="mav3"><img src="${avURL(me?S.av||0:(d.av|0))}"></div><div class="mn3"><b>${clean(d.n,14)||'قائد'}${me?' <small>(أنت)</small>':''}</b><i>Lv ${d.lv|0}${d.bat?' · 🛡️ '+clean(d.bat,14):''}</i></div><div class="lbp"><b>⚡ ${fmt(d.pw|0)}</b><u><s style="width:${mx?Math.round((d.pw|0)/mx*100):0}%"></s></u></div></div>`});
+  b.innerHTML=H+'<div class="tl">'+(rows||'<p class="te">لا يوجد لاعبون بعد</p>')+'</div><button data-x="1">إغلاق</button>'}catch(e){b.innerHTML=H+'<p class="te">⚠️ تعذّر التحميل</p><button data-x="1">إغلاق</button>'}};
+batUI=(function(prev){return function(){prev();const P=$('bat');if(!P||btab!='war'||!S.bat)return;
+ const t=[...P.querySelectorAll('.ttl')].find(e=>e.textContent.trim()=='أكبر المتبرعين');if(!t)return;const rows=[];let n=t.nextElementSibling;while(n&&n.classList.contains('mrow')){rows.push(n);n=n.nextElementSibling}
+ let mx=0;const D=rows.map(r=>{const sp=r.querySelectorAll(':scope>span'),rk=r.querySelector('.rk'),nm=(sp[0]?sp[0].textContent:'').replace(rk?rk.textContent:'','').replace(/^\s*\d+\.\s*/,'').trim(),p=sp[1]?sp[1].textContent.trim():'0',pv=parseFloat(p.replace(/[^\d.]/g,''))*(/M/i.test(p)?1e6:/K/i.test(p)?1e3:1)||0;mx=Math.max(mx,pv);return{r,nm,p,pv,rkH:rk?rk.outerHTML:'',rc:rk?rk.style.color:'#6aa7d8'}});
+ D.forEach((d,j)=>{const me=/^أنت/.test(d.nm)||d.nm==(S.name||'القائد');const c=document.createElement('div');c.className='lb3 dn3 '+(j<3?'t'+(j+1):'')+(me?' me':'');c.style.setProperty('--rc',d.rc);
+  c.innerHTML=`<span class="lbr">${j<3?['🥇','🥈','🥉'][j]:j+1}</span><div class="mav3"><img src="${avURL(me?S.av||0:hashAv(d.nm))}"></div><div class="mn3"><b>${esc(d.nm)}</b>${d.rkH}</div><div class="lbp"><b>🎁 ${esc(d.p)}</b><u><s style="width:${mx?Math.round(d.pv/mx*100):0}%"></s></u></div>`;d.r.replaceWith(c)})}})(batUI);
+document.head.insertAdjacentHTML('beforeend',`<style>
+#topm .tb2{max-width:400px;width:92%;padding:14px 10px;background:radial-gradient(ellipse at 50% 0,#1d4f80,#0b2442 60%,#071a30);border:2px solid #d9b45a;box-shadow:0 0 0 1px #000,0 0 30px #d9b45a44,0 12px 40px #000c}
+.th3{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:6px}.th3 span{font-size:34px;filter:drop-shadow(0 3px 6px #ffb20088)}.th3 b{font-size:21px!important;background:linear-gradient(#fff6c8,#ffd24d,#c99a1a);-webkit-background-clip:text;background-clip:text;color:transparent!important}.th3 small{color:#9fc3e0;font-size:12px}
+.lb3{--rc:#6aa7d8;display:flex;align-items:center;gap:9px;padding:8px 10px;margin:5px 0;border-radius:14px;border:1px solid #ffffff1c;background:linear-gradient(100deg,#163a60,#0b2340 60%,#081a30);box-shadow:0 3px 8px #0007,inset 0 1px 0 #ffffff12}
+#bat .lb3{margin:6px 8px}
+.lb3.t1{border-color:#ffd24d;background:linear-gradient(100deg,#6a5212,#2e230a 60%,#15100a);box-shadow:0 0 14px #ffd24d40,0 3px 8px #0007}
+.lb3.t2{border-color:#d8e0e8;background:linear-gradient(100deg,#4a5866,#222c36 60%,#10161c)}
+.lb3.t3{border-color:#d08a4a;background:linear-gradient(100deg,#6a3e1c,#2e1a0c 60%,#150c06)}
+.lb3.me{outline:2px solid #7ee787;outline-offset:-2px}
+.lbr{flex:none;width:30px;text-align:center;font-size:24px;font-weight:900;color:#9fc3e0;filter:drop-shadow(0 2px 2px #000)}
+.lb3:not(.t1):not(.t2):not(.t3) .lbr{font-size:14px;height:28px;line-height:28px;border-radius:50%;background:#0007;border:1px solid #ffffff26}
+.lb3 .mav3{width:46px;height:46px}
+.lb3 .mn3 i{font-style:normal;font-size:11px;color:#9fc3e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lbp{flex:none;min-width:84px;text-align:left}.lbp b{display:block;font-size:14px;color:#7ee787;text-shadow:0 1px 2px #000;direction:ltr;white-space:nowrap}.lb3.t1 .lbp b{color:#ffe08a}
+.lbp u{display:block;height:5px;margin-top:5px;border-radius:3px;background:#0009;overflow:hidden}.lbp u s{display:block;height:100%;background:linear-gradient(90deg,#ffd24d,#ff9a1a)}
+#topm .tl{max-height:58vh;overflow:auto;padding:2px}
+#bat .dn{position:relative;gap:10px!important;margin:7px 8px!important;padding:9px 10px!important;border-radius:16px!important;border:1.5px solid #d9b45a99!important;background:linear-gradient(100deg,#1d4a75,#0f2c4c 55%,#0a1f38)!important;box-shadow:0 0 0 1px #000,0 4px 12px #0008,inset 0 1px 0 #ffffff18!important}
+#bat .dn::before{content:'';position:absolute;inset:3px;border-radius:13px;border:1px solid #ffffff10;pointer-events:none}
+#bat .dn canvas{width:64px!important;height:58px!important;padding:3px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#2e6aa0,#0b2240 75%);box-shadow:0 0 0 2px #d9b45a,0 0 0 3px #000,0 0 10px #d9b45a55}
+#bat .dn b{font-size:15px!important;color:#ffe9a8;text-shadow:0 1px 2px #000}
+#bat .dn small{font-size:11.5px!important;color:#bcd6ec!important}
+#bat .dn span{gap:5px!important}
+#bat .dn button{min-width:40px;padding:9px 6px!important;border-radius:10px!important;border:1.5px solid #b8f5a0!important;background:linear-gradient(#5fd34a,#2a8f1f 60%,#1f6e17)!important;font-weight:900!important;font-size:13px!important;box-shadow:0 2px 0 #134d0e,0 3px 6px #0008;text-shadow:0 1px 1px #0008}
+#bat .dn button[data-don$=":all"]{background:linear-gradient(#ffd24d,#d99a12 60%,#a8740a)!important;border-color:#fff0b0!important;color:#3a2600!important;box-shadow:0 2px 0 #6e4c06,0 3px 6px #0008;text-shadow:none}
+#bat .dn button:disabled{filter:grayscale(1);opacity:.45}
+</style>`);
+
+/* ===== v134: أسلحة خاصة في هدية المبتدئين + زر رجوع واضح في النوافذ ===== */
+(function(){const c=document.querySelector('#bmod .bmc2');if(c&&!$('bmback')){c.insertAdjacentHTML('afterbegin','<button id="bmback">❮ رجوع</button>');$('bmback').onclick=e=>{e.stopPropagation();snd('click');$('bmod').style.display='none'}}})();
+document.head.insertAdjacentHTML('beforeend',`<style>
+#bmod .bmc2{position:relative}
+#bmback{display:block;margin:0 0 8px auto;padding:8px 16px;border-radius:12px;border:2px solid #ffb3a8;background:linear-gradient(#e0473a,#8a1410);color:#fff;font-family:inherit;font-size:15px;font-weight:bold;box-shadow:0 3px 0 #4a0806,0 4px 8px #0008;position:sticky;top:0;z-index:3}
+.gfw{display:flex;gap:6px;margin-top:10px}.gfw>div{flex:1;position:relative;padding:6px 2px;border-radius:12px;background:linear-gradient(#2a1d12,#140e09);border:1.5px solid #ff9a4a88}
+.gfw canvas{width:46px;height:46px;display:block;margin:0 auto}.gfw em{position:absolute;top:3px;left:5px;font-style:normal;font-weight:900;color:#fff;background:#c0392b;border-radius:8px;padding:0 5px;font-size:12px}
+.gfw small{display:block;color:#ffd9a0;font-size:10px;line-height:1.3}
+</style>`);
+
 hud();checkQ();requestAnimationFrame(frame);
 
 
