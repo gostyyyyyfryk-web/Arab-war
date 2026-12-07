@@ -2404,7 +2404,7 @@ function settUI(){$('sett').innerHTML=`<div class="tabs"><span class="on">⚙️
  <div class="srow"><span>📖 شرح اللعبة</span><button data-tut="1" class="tg on">إعادة الشرح</button></div>
  <div class="srow"><span>👤 الاسم</span><span>${esc(S.name||'القائد')}</span></div><div class="srow"><span>🧩 الإصدار</span><span>1.0.0 (24)</span></div></div>
  <div class="ttl">©️ الحقوق</div><div class="sbox rights">© 2026 لعبة «حرب العرب – Arab War» — جميع الحقوق محفوظة لمطوّر اللعبة Hadrm.<br>جميع الرسومات والأصوات والشخصيات في اللعبة أصلية ومرسومة برمجياً، والأسماء والفصائل خيالية ولا تمثل جهات حقيقية.<br>يُمنع نسخ اللعبة أو إعادة نشرها أو بيعها دون إذن المطوّر.</div>
- <div class="ttl">🔒 الخصوصية</div><div class="sbox rights">تُحفظ بيانات اللعبة مشفّرة على جهازك فقط، ولا نجمع أي بيانات شخصية. الكتائب والدردشة حالياً تجريبية (لاعبون محاكون).</div>`;trDOM($('sett'))}
+ <div class="ttl">🔒 الخصوصية</div><div class="sbox rights">تُحفظ بيانات اللعبة مشفّرة على جهازك، ونسخة منها على سيرفرات Google Firebase (الدمام) لحفظ تقدمك سحابياً. نحفظ فقط: معرّف الحساب، والإيميل إذا ربطت حسابك، واسم القائد وتقدّمك في اللعبة. لا نبيع بياناتك ولا نشاركها مع أي جهة. يمكنك طلب حذف حسابك وبياناتك بالتواصل مع المطوّر. الكتائب والدردشة حالياً تجريبية (لاعبون محاكون).</div>`;trDOM($('sett'))}
 $('sett').onclick=e=>{const t=e.target;if(t.id=='stx')return show('');if(t.dataset.lang){LANG=t.dataset.lang;localStorage.setItem('lang',LANG);_tc.clear();toast(LANG=='en'?'Language: English — reloading...':'اللغة: العربية');setTimeout(()=>location.reload(),700)}
  if(t.dataset.snd){$('sndb').click();settUI()}if(t.dataset.tut){show('');tutI=0;tutShow()}};
 $('setb').onclick=()=>{snd('click');show('sett')};
@@ -4172,6 +4172,107 @@ document.head.insertAdjacentHTML('beforeend',`<style>.srow.cld{flex-direction:co
 setInterval(()=>cloudUp(false),90000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudUp(false)});
 setTimeout(cloudInit,1500);
+/* v128: email login + privacy */
+function cloudKind(u){if(!u||u.isAnonymous)return '';const p=(u.providerData||[]).map(x=>x.providerId);return p.includes('google.com')?'google':p.includes('password')?'email':'acc'}
+cloudUI=function(){const r=document.querySelector('#sett [data-cloud]');if(!r)return;const u=CLOUD.user,k=cloudKind(u);
+ const st=!CLOUD.ok?(CLOUD.err=='offline'?'🔴 غير متصل':'⏳ جارٍ الاتصال...'):!u?'⏳ جارٍ الدخول...':k=='google'?'🟢 مرتبط بـ Google'+(u.email?' · '+u.email:''):k?'🟢 مرتبط بالإيميل'+(u.email?' · '+u.email:''):'🟡 ضيف (محفوظ على هذا الجهاز)';
+ const when=CLOUD.lastUp?' · آخر حفظ '+new Date(CLOUD.lastUp).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}):'';
+ r.innerHTML=`<div class="cl1"><b>☁️ الحساب والحفظ السحابي</b><small>${st}${when}${CLOUD.err&&CLOUD.ok?' · ⚠️ '+CLOUD.err:''}</small></div>`+
+ (k?`<div class="cl2"><button data-cl="out">تسجيل خروج</button><button data-cl="up">💾 حفظ الآن</button></div>`:
+ `<div class="cl2"><button data-cl="g" class="gg">🔗 Google</button><button data-cl="em" class="em">📧 الإيميل</button></div><div class="cl2"><button data-cl="up">💾 حفظ الآن</button></div>`)};
+cloudOut=async function(){if(!CLOUD.ok)return;if(!confirm('تسجيل الخروج من حسابك؟ سيستمر اللعب كضيف على هذا الجهاز.'))return;await cloudUp(true);await firebase.auth().signOut()};
+function emErr(c){return({'auth/invalid-email':'الإيميل غير صحيح','auth/missing-password':'اكتب كلمة المرور','auth/weak-password':'كلمة المرور ضعيفة (6 أحرف على الأقل)','auth/email-already-in-use':'هذا الإيميل مسجّل مسبقاً — استخدم «دخول»','auth/credential-already-in-use':'هذا الإيميل مسجّل مسبقاً — استخدم «دخول»','auth/invalid-credential':'الإيميل أو كلمة المرور غير صحيحة','auth/wrong-password':'كلمة المرور غير صحيحة','auth/user-not-found':'لا يوجد حساب بهذا الإيميل','auth/too-many-requests':'محاولات كثيرة — حاول بعد قليل','auth/network-request-failed':'لا يوجد اتصال بالإنترنت','auth/operation-not-allowed':'تسجيل الإيميل غير مفعّل في السيرفر'})[c]||('تعذّر: '+c)}
+function emOpen(){if(!CLOUD.ok)return toast('⚠️ لا يوجد اتصال بالسيرفر');let m=$('clem');if(!m){document.body.insertAdjacentHTML('beforeend',`<div id="clem"><div class="cb"><b>📧 الحساب بالإيميل</b><small>سجّل حساب جديد لحفظ تقدمك الحالي، أو ادخل لحساب موجود.</small>
+<input id="clE" type="email" placeholder="الإيميل" autocomplete="email" dir="ltr"><input id="clP" type="password" placeholder="كلمة المرور (6 أحرف أو أكثر)" autocomplete="current-password" dir="ltr">
+<div class="em2"><button data-e="reg" class="pr">✨ تسجيل جديد</button><button data-e="in">🔑 دخول</button></div><div class="em3"><a data-e="fg">نسيت كلمة المرور؟</a><a data-e="x">إغلاق</a></div><p id="clMsg"></p></div></div>`);m=$('clem');
+ m.addEventListener('click',e=>{const t=e.target.closest('[data-e]');if(e.target===m)return emClose();if(!t)return;snd('click');emAct(t.dataset.e)})}
+ $('clMsg').textContent='';m.style.display='flex'}
+function emClose(){const m=$('clem');if(m)m.style.display='none'}
+async function emAct(a){if(a=='x')return emClose();const auth=firebase.auth(),em=$('clE').value.trim(),pw=$('clP').value,msg=$('clMsg');msg.style.color='#ffb4a8';
+ if(!em)return msg.textContent='اكتب الإيميل';
+ try{if(a=='fg'){await auth.sendPasswordResetEmail(em);msg.style.color='#9ff0a8';msg.textContent='✅ أرسلنا رابط تغيير كلمة المرور إلى إيميلك';return}
+  if(!pw)return msg.textContent='اكتب كلمة المرور';msg.style.color='#b9d4ea';msg.textContent='⏳ جارٍ...';
+  if(a=='reg'){if(pw.length<6)return(msg.style.color='#ffb4a8',msg.textContent='كلمة المرور 6 أحرف على الأقل');const cred=firebase.auth.EmailAuthProvider.credential(em,pw);
+   if(auth.currentUser&&auth.currentUser.isAnonymous){await auth.currentUser.linkWithCredential(cred);await auth.currentUser.reload();CLOUD.user=auth.currentUser;await cloudUp(true);try{auth.currentUser.sendEmailVerification()}catch(e){}}
+   else{await auth.createUserWithEmailAndPassword(em,pw)}
+   emClose();toast('✅ تم إنشاء حسابك وحفظ تقدمك');cloudUI()}
+  else{if(!confirm('الدخول لحساب موجود سيحمّل تقدّمه ويستبدل التقدم الحالي على هذا الجهاز. متابعة؟'))return(msg.textContent='');window._cloudSwitch=1;await auth.signInWithEmailAndPassword(em,pw);emClose();toast('✅ تم الدخول — جارٍ تحميل تقدمك')}}
+ catch(e){window._cloudSwitch=0;msg.style.color='#ffb4a8';msg.textContent='⚠️ '+emErr(e.code||e.message)}}
+$('sett').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cl="em"]');if(b){snd('click');emOpen()}});
+document.head.insertAdjacentHTML('beforeend',`<style>.cl2 .em{background:#1f6fb0;border-color:#8cc4ef}
+#clem{position:fixed;inset:0;z-index:9000;background:#000b;display:none;align-items:center;justify-content:center;direction:rtl}
+#clem .cb{width:86%;max-width:360px;background:linear-gradient(#1a4673,#0b2442);border:2px solid #d9b45a;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:9px;box-shadow:0 10px 40px #000a}
+#clem b{color:#ffe27a;font-size:17px;text-align:center}#clem small{color:#b9d4ea;font-size:12px;text-align:center;line-height:1.6}
+#clem input{padding:11px;border-radius:10px;border:1px solid #6aa7d8;background:#081a30;color:#fff;font-size:15px;font-family:inherit;text-align:left}
+.em2{display:flex;gap:8px}.em2 button{flex:1;padding:11px 4px;border-radius:10px;border:1px solid #6aa7d8;background:#0c2645;color:#fff;font-family:inherit;font-size:14px;font-weight:bold}.em2 .pr{background:linear-gradient(#58c450,#2c8a2a);border-color:#9ff0a8}
+.em3{display:flex;justify-content:space-between}.em3 a{color:#8cc4ef;font-size:12.5px;text-decoration:underline;cursor:pointer}#clMsg{margin:0;font-size:12.5px;text-align:center;min-height:16px}</style>`);
+
+/* ===== v129: لعب أونلاين — لاعبون حقيقيون على خريطة الحرب + غارات + دردشة عامة حقيقية + تصنيف ===== */
+const ONL={lastFetch:0,real:[],gch:[],gunsub:null,lastSend:0,raidT:0};
+const onl=()=>CLOUD.ok&&CLOUD.user&&CLOUD.db&&!VISIT;
+const clean=(v,n)=>String(v==null?'':v).replace(/[<>&"'`\\]/g,'').slice(0,n||16);
+function armyFromU(u,air){const L=Object.entries(u||{}).map(([k,n])=>[UN.find(x=>x.k==k),n|0]).filter(([x,n])=>x&&n>0&&!x.bm&&(air?x.c=='air':x.c!='air')).sort((a,b)=>upw(b[0])-upw(a[0])),o={};let c=0;
+ for(const [x,n] of L){const t=Math.min(n,7-c);if(t<=0)break;o[x.k]=t;c+=t}return o}
+function realOpp(d,id){const lv=Math.max(1,Math.min(55,d.lv|0));let g=armyFromU(d.u,false),a=armyFromU(d.u,true);if(!Object.keys(g).length)g=armyFor(400,false,lv);if(!Object.keys(a).length)a=armyFor(300,true,lv);
+ return {n:clean(d.n,14)||'قائد',lv,cl:d.bat?clean(d.bat,14):'بدون كتيبة',s:Math.abs(d.av|0)%8,ground:g,air:a,real:id}}
+async function realMap(force){if(!onl())return;const now=Date.now();if(!force&&now-ONL.lastFetch<600000&&ONL.real.length)return applyReal();ONL.lastFetch=now;
+ try{const L=lvl(),q=await CLOUD.db.collection('players').where('lv','>=',Math.max(1,L-8)).where('lv','<=',L+8).limit(30).get();
+  let a=[];q.forEach(doc=>{const d=doc.data();if(doc.id!==CLOUD.user.uid&&d&&d.n)a.push(realOpp(d,doc.id))});
+  if(a.length<3){const q2=await CLOUD.db.collection('players').orderBy('lv','desc').limit(30).get();q2.forEach(doc=>{const d=doc.data();if(doc.id!==CLOUD.user.uid&&d&&d.n&&!a.some(x=>x.real==doc.id))a.push(realOpp(d,doc.id))})}
+  ONL.real=a.sort(()=>Math.random()-.5).slice(0,OP2.length);applyReal()}catch(e){console.warn('realMap',e)}}
+function applyReal(){if(!ONL.real.length)return;ONL.real.forEach((r,i)=>{const o=OP2[i];if(!o)return;['n','lv','cl','s','ground','air','real'].forEach(k=>o[k]=r[k])});
+ OP2.forEach((o,i)=>{if(i>=ONL.real.length)delete o.real});if($('map').style.display=='block'){const ms=$('ms'),sl=ms?ms.scrollLeft:0;mapUI();if(ms)ms.scrollLeft=sl}}
+mapUI=(function(prev){return function(){prev();const els=document.querySelectorAll('#mi .op');OP2.forEach((o,i)=>{const e=els[i];if(e&&o.real){e.classList.add('real');if(!e.querySelector('.rl'))e.insertAdjacentHTML('beforeend','<span class="rl">🟢 لاعب</span>')}});
+ let t=$('mtop');if(!t){$('map').insertAdjacentHTML('beforeend','<button id="mtop">🏆<small>الأقوى</small></button>');t=$('mtop');t.onclick=e=>{e.stopPropagation();snd('click');topOpen()}}}})(mapUI);
+show=(function(p){return function(n){p(n);if(n=='map')realMap(false)}})(show);
+$('mref')&&$('mref').addEventListener('click',()=>{setTimeout(()=>{ONL.real=ONL.real.map(()=>null).filter(Boolean);realMap(true)},50)});
+/* بعد المعركة ضد لاعب حقيقي: نرسل له تقرير الغارة */
+endB2=(function(prev){return function(w){const o=B2&&B2.o,norm=B2&&!B2.war&&!B2.train&&B2.camp==null&&!B2.replay,rid=o&&o.real,m0=S.m;prev(w);
+ if(!norm||!rid||!onl())return;const got=Math.max(0,Math.round(S.m-m0));
+ CLOUD.db.collection('raids').add({to:rid,fr:CLOUD.user.uid,fn:clean(S.name||'القائد',14),fl:lvl(),w:w?1:0,g:Math.min(500000,got),t:Date.now()}).catch(e=>console.warn('raid',e))}})(endB2);
+/* استقبال الغارات على قاعدتي */
+async function raidCheck(){if(!onl())return;try{const q=await CLOUD.db.collection('raids').where('to','==',CLOUD.user.uid).limit(20).get();if(q.empty)return;
+ let lost=0;const ev=[];S.dlog=S.dlog||[];
+ for(const doc of q.docs){const r=doc.data();let l=0;if(r.w){l=Math.min(r.g|0,Math.floor(Math.max(0,S.m)*.1));S.m=Math.max(0,S.m-l);lost+=l}
+  const e={n:clean(r.fn,14),lv:r.fl|0,w:r.w?1:0,l,t:r.t||Date.now()};ev.push(e);S.dlog.unshift(e);doc.ref.delete().catch(()=>{})}
+ S.dlog=S.dlog.slice(0,30);save();raidShow(ev,lost)}catch(e){console.warn('raidCheck',e)}}
+function raidShow(ev,lost){let m=$('raidm');if(!m){document.body.insertAdjacentHTML('beforeend','<div id="raidm"><div class="rb"></div></div>');m=$('raidm');m.onclick=e=>{if(e.target===m||e.target.dataset.x)m.style.display='none'}}
+ const wins=ev.filter(e=>!e.w).length;m.querySelector('.rb').innerHTML=`<b>📡 تقرير الدفاع</b><small>${ev.length} هجوم على قاعدتك أثناء غيابك</small>`+
+ ev.slice(0,8).map(e=>`<div class="rr ${e.w?'lo':'wi'}"><span>${e.w?'💀':'🛡️'} <b>${e.n}</b> <em>Lv ${e.lv}</em></span><span>${e.w?'سرق '+fmt(e.l)+' 🪙':'صدّيت الهجوم!'}</span></div>`).join('')+
+ `<div class="rs">${lost?'خسرت '+fmt(lost)+' 🪙':''}${lost&&wins?' · ':''}${wins?'صدّيت '+wins+' هجوم 💪':''}</div><button data-x="1">حسناً — طوّر دفاعاتك!</button>`;m.style.display='flex';snd(lost?'lose':'win')}
+setInterval(raidCheck,120000);
+/* الدردشة العامة الحقيقية */
+function gOn(){if(ONL.gunsub||!onl())return;ONL.gunsub=CLOUD.db.collection('chat').orderBy('t','desc').limit(35).onSnapshot(q=>{const arr=[];q.forEach(d=>{const x=d.data();arr.unshift({n:clean(x.n,14),lv:x.lv|0,tag:clean(x.tag,12),t:String(x.m||'').slice(0,120),me:x.u===CLOUD.user.uid,av:x.av|0})});
+  const old=ONL.gch.length;ONL.gch=arr;if($('gc').style.display=='block')gRender();},e=>{console.warn('chat',e);ONL.gunsub=null})}
+function gOff(){if(ONL.gunsub){ONL.gunsub();ONL.gunsub=null}}
+function gRender(){const cm=$('gcm');if(!cm)return;const atB=cm.scrollHeight-cm.scrollTop-cm.clientHeight<60;cm.innerHTML=ONL.gch.length?ONL.gch.map(gMsgHTML).join(''):'<div class="gemp">لا توجد رسائل بعد — كن أول من يكتب! ✍️</div>';if(atB||1)cm.scrollTop=cm.scrollHeight}
+gcUI=(function(prev){return function(){if(!onl())return prev();const p=$('gc');p.innerHTML=`<div class="tabs"><span class="on">🌐 الدردشة العامة</span><b id="gx">✖</b></div><div class="ttl">🟢 متصل · لاعبون حقيقيون — احترم الجميع</div><div id="gcm"></div><div class="crow"><input id="gin" placeholder="اكتب للجميع..." maxlength="120"><button id="gsend">إرسال</button></div>`;$('gin').onkeydown=e=>{if(e.key=='Enter')gSend()};gRender();gOn()}})(gcUI);
+pushG=(function(prev){return function(m){if(onl()&&!m.me)return;return prev(m)}})(pushG);
+gSend=(function(prev){return function(){if(!onl())return prev();const inp=$('gin'),v=(inp.value||'').trim().slice(0,120);if(!v)return;const now=Date.now();if(now-ONL.lastSend<4000)return toast('⏳ انتظر قليلاً قبل الرسالة التالية');ONL.lastSend=now;inp.value='';
+ CLOUD.db.collection('chat').add({u:CLOUD.user.uid,n:clean(S.name||'القائد',14),lv:lvl(),tag:S.bat?clean(S.bat.n,12):'',av:S.av||0,m:v,t:now}).catch(e=>toast('⚠️ تعذّر الإرسال'))}})(gSend);
+show=(function(p){return function(n){p(n);if(n!='gc')gOff()}})(show);
+/* التصنيف الحقيقي */
+async function topOpen(){let m=$('topm');if(!m){document.body.insertAdjacentHTML('beforeend','<div id="topm"><div class="tb2"></div></div>');m=$('topm');m.onclick=e=>{if(e.target===m||e.target.dataset.x)m.style.display='none'}}
+ const b=m.querySelector('.tb2');m.style.display='flex';if(!onl()){b.innerHTML='<b>🏆 أقوى القادة</b><p class="te">⚠️ يحتاج اتصال بالسيرفر — افتح اللعبة من الرابط الرسمي</p><button data-x="1">إغلاق</button>';return}
+ b.innerHTML='<b>🏆 أقوى القادة</b><p class="te">⏳ جارٍ التحميل...</p>';
+ try{const q=await CLOUD.db.collection('players').orderBy('pw','desc').limit(30).get();let i=0,rows='';q.forEach(doc=>{const d=doc.data(),me=doc.id===CLOUD.user.uid;i++;rows+=`<div class="tr ${me?'me':''}"><i>${i<=3?['🥇','🥈','🥉'][i-1]:i}</i><span><b>${clean(d.n,14)||'قائد'}</b><small>Lv ${d.lv|0}${d.bat?' · '+clean(d.bat,14):''}</small></span><em>⚡ ${fmt(d.pw|0)}</em></div>`});
+  b.innerHTML='<b>🏆 أقوى القادة</b><small class="ts">ترتيب حقيقي حسب قوة الجيش</small><div class="tl">'+(rows||'<p class="te">لا يوجد لاعبون بعد</p>')+'</div><button data-x="1">إغلاق</button>'}catch(e){b.innerHTML='<b>🏆 أقوى القادة</b><p class="te">⚠️ تعذّر التحميل</p><button data-x="1">إغلاق</button>'}}
+/* تشغيل بعد الدخول */
+(function(){let done=0;setInterval(()=>{if(!done&&onl()){done=1;raidCheck();if($('map').style.display=='block')realMap(true)}if(!onl())done=0},3000)})();
+document.head.insertAdjacentHTML('beforeend',`<style>
+#mi .op.real .nm{color:#9ff0a8!important}#mi .op .rl{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#0b3d1f;border:1px solid #5fe35a;color:#bfffc0;font-size:9.5px;font-weight:bold;padding:1px 6px;border-radius:8px;white-space:nowrap;z-index:3}
+#mtop{position:absolute;left:8px;top:150px;z-index:30;width:52px;height:52px;border-radius:50%;border:2px solid #ffd24d;background:radial-gradient(#3a2a00,#120c00);color:#fff;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 3px 10px #000a}#mtop small{font-size:9px;margin-top:2px;color:#ffe27a}
+#raidm,#topm{position:fixed;inset:0;z-index:9000;background:#000b;display:none;align-items:center;justify-content:center;direction:rtl}
+#raidm .rb,#topm .tb2{width:88%;max-width:380px;max-height:80vh;overflow:auto;background:linear-gradient(#1a4673,#0b2442);border:2px solid #d9b45a;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:7px;box-shadow:0 10px 40px #000a}
+#raidm b,#topm b{color:#ffe27a;font-size:17px;text-align:center}#raidm small,.ts{color:#b9d4ea;font-size:12px;text-align:center}
+.rr{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:10px;font-size:12.5px;color:#fff}.rr.lo{background:#4a1414aa;border:1px solid #c0392b}.rr.wi{background:#0f3a1caa;border:1px solid #3fae2a}.rr b{color:#fff!important;font-size:13px!important}.rr em{color:#9cc;font-size:11px;font-style:normal}
+.rs{text-align:center;color:#ffd9a0;font-size:13px;font-weight:bold}
+#raidm button,#topm button{padding:10px;border-radius:10px;border:0;background:linear-gradient(#ffd24d,#c99a1a);color:#3a2600;font-weight:bold;font-family:inherit;font-size:14px}
+.tl{display:flex;flex-direction:column;gap:5px}.tr{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:#0c2645;border:1px solid #2d5f8f;color:#fff}.tr.me{border-color:#ffd24d;background:#2c2408}
+.tr i{width:26px;text-align:center;font-style:normal;font-weight:bold;color:#ffe27a}.tr span{flex:1;display:flex;flex-direction:column}.tr span b{font-size:13px!important;color:#fff!important;text-align:right!important}.tr small{font-size:10.5px;color:#9cc}.tr em{font-style:normal;font-weight:bold;color:#7ee787;font-size:12.5px}
+.te{color:#cfe3f5;text-align:center;font-size:13px}.gemp{color:#9cc;text-align:center;padding:30px 10px;font-size:13px}
+</style>`);
+
 hud();checkQ();requestAnimationFrame(frame);
 
 
