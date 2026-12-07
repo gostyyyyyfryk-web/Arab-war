@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حرب العرب – Arab War</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a1420"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 *{box-sizing:border-box}
@@ -4273,6 +4274,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .te{color:#cfe3f5;text-align:center;font-size:13px}.gemp{color:#9cc;text-align:center;padding:30px 10px;font-size:13px}
 </style>`);
 
+/* v130: PWA */
+try{if('serviceWorker' in navigator&&location.protocol=='https:'&&/workers\.dev|arab/i.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 hud();checkQ();requestAnimationFrame(frame);
 
 
