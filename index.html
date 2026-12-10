@@ -7255,6 +7255,30 @@ UN.forEach(u=>{if(u.s)u.s=Math.max(1,Math.round(u.s*.75))});(function(){const j=
   Object.assign(o,{n:OPN[Math.floor(Math.random()*OPN.length)]+' '+NPCN[Math.floor(Math.random()*NPCN.length)],lv,cl:OPC[Math.floor(Math.random()*OPC.length)],s:Math.floor(Math.random()*8),bot:0,ground:fairArmy(gp*f,false,lv),air:fairArmy(ap*f,true,lv)});
   if(Math.random()<.2)mkBot(o)};
  try{if(!S.oppDist){S.oppDist=1;S.opx=S.opx||{};OP2.forEach((o,i)=>{if(o.real||_isBot(o))return;newOpp(o);S.opx[i]={n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air}});save()}}catch(e){}})();
+;/* ===== v307: المعركة 25 ثانية كحد أدنى + مباني النفط والمطاعم والبيوت بلا حد + كل مبنى تدريب يقلل الوقت 5% ===== */
+(function(){
+ const guard=u=>{if(u._hpP)return;let raw=u.hp;u._hpP=1;Object.defineProperty(u,'hp',{configurable:true,enumerable:true,get(){return raw},set(v){try{const B=B2;if(B&&B.phase=='fight'&&!B._pwHit&&v<raw&&raw>0&&B.u.includes(u)){const min=Math.max(0,1-(B.tt||0)/25);if(min>0){let h=0,m=0;B.u.forEach(x=>{if(!!x.s==!!u.s){h+=Math.max(0,x===u?raw:x.hp);m+=x.m}});const room=Math.max(0,h-min*m),d=raw-v,nd=Math.min(d,room+d*.03);v=raw-nd;if(v<=0&&room<raw)v=Math.max(1,raw-nd)}}}catch(e){}raw=v}})};
+ stepF=(function(prev){return function(dt){try{if(B2&&B2.phase=='fight')B2.u.forEach(guard)}catch(e){}return prev(dt)}})(stepF);
+ ['oil','restaurant','house'].forEach(k=>{if(DEF[k])DEF[k].max=999});
+ const BK={inf:'barracks',arm:'tankfac',air:'airfac'};UN.forEach(u=>{u._s0=u._s0||u.s});
+ const upd=()=>{try{UN.forEach(u=>{const n=S.b.filter(b=>b[0]==BK[u.c]).length,f=Math.max(.5,1-.05*n);u.s=Math.max(1,Math.round(u._s0*f))})}catch(e){}};upd();setInterval(upd,1000);
+})();
+;/* ===== v307: المعركة 20 ثانية كحد أدنى + نفط ومطاعم وبيوت بلا حد + كل مبنى إنتاج يسرّع التدريب 5% ===== */
+(function(){
+ /* 1) حد أدنى 20 ثانية: إبطاء الضرر إذا كانت المعركة ستنتهي قبل 20 ثانية */
+ const MIN=20;const sum=s=>B2.u.filter(u=>!!u.s==!!s).reduce((t,u)=>t+Math.max(0,u.hp),0);
+ const bf=window._balF;window._balF=sh=>(bf?bf(sh):1)*((B2&&B2._slow)||1);
+ stepF=(function(prev){return function(dt){const B=B2;if(!B||B.phase!='fight')return prev(dt);if(B._slow==null){B._slow=1;B._rt=[0,0];B._hs=[sum(0),sum(1)]}
+  prev(dt);try{if(!B2||B2.phase!='fight')return;const h=[sum(0),sum(1)],T=B.tt||0;let need=1;for(let sd=0;sd<2;sd++){const raw=Math.max(0,B._hs[sd]-h[sd])/Math.max(dt,1e-3)/Math.max(B._slow,.02);B._rt[sd]=B._rt[sd]*.9+raw*.1;
+   if(T<MIN&&B._rt[sd]>0&&h[sd]>0){const ttk=h[sd]/B._rt[sd];need=Math.min(need,Math.max(.03,ttk/Math.max(.5,MIN-T)))}}
+   B._hs=h;B._slow=T>=MIN?1:B._slow*.85+need*.15}catch(e){}}})(stepF);
+ /* 2) بلا حد */
+ ['oil','restaurant','house'].forEach(k=>{if(DEF[k])DEF[k].max=999});
+ setInterval(()=>{const m=$('menu');if(!m||m.style.display=='none')return;m.querySelectorAll('small').forEach(e=>{if(e.textContent.includes('/999)'))e.textContent=e.textContent.replace('/999)','/∞)')})},300);
+ /* 3) كل ثكنة / مصنع دبابات / مصنع طائرات يقلل وقت التدريب 5% */
+ const CB={inf:'barracks',arm:'tankfac',air:'airfac'};window._trK=c=>Math.max(.4,1-.05*S.b.filter(b=>b[0]==CB[c]).length);
+ setInterval(()=>{try{(S.tq||[]).forEach(q=>{if(q._r||q.left==null)return;const u=UN.find(x=>x.k==q.k);if(!u)return;q._r=1;q.left=Math.max(1,Math.round(q.left*_trK(u.c)))})}catch(e){}},200);
+})();
 ;hud();checkQ();requestAnimationFrame(frame);
 
 
