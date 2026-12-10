@@ -7217,6 +7217,8 @@ document.head.insertAdjacentHTML('beforeend','<style>#msn .oi2{color:#ffb070;fon
  const j=UN.find(u=>u.k=='jet');if(j)j.lv=15;})();
 ;/* ===== v303: تدريب أسرع 25% + المقاتلة تفتح في المستوى 15 + النخبة السوداء نفدت ===== */
 UN.forEach(u=>{if(u.s)u.s=Math.max(1,Math.round(u.s*.75))});(function(){const j=UN.find(u=>u.k=='jet');if(j)j.lv=15})();try{if(S.bm&&S.bm.q)S.bm.q.Bspec=0}catch(e){}
+;/* ===== v304: ضبط قوة مدرعة القتال 149 + بيكب رشاش 179 + الطائرة الروسية 544 + الأمريكية 579 ===== */
+(function(){const set=(k,o)=>{const u=UN.find(x=>x.k==k);if(u)Object.assign(u,o)};set('tnk',{hp:248});set('rkt',{hp:224});set('rus',{hp:320});set('usa',{hp:331,d:21})})();
 ;hud();checkQ();requestAnimationFrame(frame);
 
 
