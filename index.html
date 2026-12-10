@@ -7216,7 +7216,7 @@ document.head.insertAdjacentHTML('beforeend','<style>#msn .oi2{color:#ffb070;fon
  UN.forEach(u=>{if(!u.bm&&u.s>1&&!u._s75){u.s=Math.max(1,Math.round(u.s*.75));u._s75=1}});
  const j=UN.find(u=>u.k=='jet');if(j)j.lv=15;})();
 ;/* ===== v303: تدريب أسرع 25% + المقاتلة تفتح في المستوى 15 + النخبة السوداء نفدت ===== */
-UN.forEach(u=>{if(u.s)u.s=Math.max(1,Math.round(u.s*.75))});(function(){const j=UN.find(u=>u.k=='jet');if(j)j.lv=15})();try{if(S.bm&&S.bm.q)S.bm.q.Bspec=0}catch(e){}
+(function(){const j=UN.find(u=>u.k=='jet');if(j)j.lv=15})();try{if(S.bm&&S.bm.q)S.bm.q.Bspec=0}catch(e){}
 ;/* ===== v304: ضبط قوة مدرعة القتال 149 + بيكب رشاش 179 + الطائرة الروسية 544 + الأمريكية 579 ===== */
 (function(){const set=(k,o)=>{const u=UN.find(x=>x.k==k);if(u)Object.assign(u,o)};set('tnk',{hp:248});set('rkt',{hp:224});set('rus',{hp:320});set('usa',{hp:331,d:22})})();
 ;/* ===== v305: بوتات بقوة 300 ثابتة (20%) في خريطة الحرب + رسالة واضحة لبناء مصنع الدبابات ===== */
@@ -7257,9 +7257,9 @@ UN.forEach(u=>{if(u.s)u.s=Math.max(1,Math.round(u.s*.75))});(function(){const j=
  try{if(!S.oppDist){S.oppDist=1;S.opx=S.opx||{};OP2.forEach((o,i)=>{if(o.real||_isBot(o))return;newOpp(o);S.opx[i]={n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air}});save()}}catch(e){}})();
 ;/* ===== v307: المعركة 25 ثانية كحد أدنى + مباني النفط والمطاعم والبيوت بلا حد + كل مبنى تدريب يقلل الوقت 5% ===== */
 (function(){
- const guard=u=>{if(u._hpP)return;let raw=u.hp;u._hpP=1;Object.defineProperty(u,'hp',{configurable:true,enumerable:true,get(){return raw},set(v){try{const B=B2;if(B&&B.phase=='fight'&&!B._pwHit&&v<raw&&raw>0&&B.u.includes(u)){const min=Math.max(0,1-(B.tt||0)/25);if(min>0){let h=0,m=0;B.u.forEach(x=>{if(!!x.s==!!u.s){h+=Math.max(0,x===u?raw:x.hp);m+=x.m}});const room=Math.max(0,h-min*m),d=raw-v,nd=Math.min(d,room+d*.03);v=raw-nd;if(v<=0&&room<raw)v=Math.max(1,raw-nd)}}}catch(e){}raw=v}})};
- stepF=(function(prev){return function(dt){try{if(B2&&B2.phase=='fight')B2.u.forEach(guard)}catch(e){}return prev(dt)}})(stepF);
- ['oil','restaurant','house'].forEach(k=>{if(DEF[k])DEF[k].max=999});
+ const guard=window.guard20=u=>{if(u._hpP)return;let raw=u.hp;u._hpP=1;Object.defineProperty(u,'hp',{configurable:true,enumerable:true,get(){return raw},set(v){try{const B=B2;if(B&&B.phase=='fight'&&!B._pwHit&&v<raw&&raw>0&&B.u.includes(u)){const min=Math.max(0,1-(B.tt||0)/20);if(min>0){let h=0,m=0;B.u.forEach(x=>{if(!!x.s==!!u.s){h+=Math.max(0,x===u?raw:x.hp);m+=x.m}});const room=Math.max(0,h-min*m),d=raw-v,nd=Math.min(d,room+d*.03);v=raw-nd;if(v<=0&&room<raw)v=Math.max(1,raw-nd)}}}catch(e){}raw=v}})};
+ 
+ ['oil','restaurant','house'].forEach(k=>{if(DEF[k])DEF[k].max=30});
  const BK={inf:'barracks',arm:'tankfac',air:'airfac'};UN.forEach(u=>{u._s0=u._s0||u.s});
  const upd=()=>{try{UN.forEach(u=>{const n=S.b.filter(b=>b[0]==BK[u.c]).length,f=Math.max(.5,1-.05*n);u.s=Math.max(1,Math.round(u._s0*f))})}catch(e){}};upd();setInterval(upd,1000);
 })();
@@ -7268,16 +7268,16 @@ UN.forEach(u=>{if(u.s)u.s=Math.max(1,Math.round(u.s*.75))});(function(){const j=
  /* 1) حد أدنى 20 ثانية: إبطاء الضرر إذا كانت المعركة ستنتهي قبل 20 ثانية */
  const MIN=20;const sum=s=>B2.u.filter(u=>!!u.s==!!s).reduce((t,u)=>t+Math.max(0,u.hp),0);
  const bf=window._balF;window._balF=sh=>(bf?bf(sh):1)*((B2&&B2._slow)||1);
- stepF=(function(prev){return function(dt){const B=B2;if(!B||B.phase!='fight')return prev(dt);if(B._slow==null){B._slow=1;B._rt=[0,0];B._hs=[sum(0),sum(1)]}
+ stepF=(function(prev){return function(dt){try{if(B2&&B2.phase=='fight')B2.u.forEach(guard20)}catch(e){}return prev(dt)}})(stepF);0&&(function(prev){return function(dt){const B=B2;if(!B||B.phase!='fight')return prev(dt);if(B._slow==null){B._slow=1;B._rt=[0,0];B._hs=[sum(0),sum(1)]}
   prev(dt);try{if(!B2||B2.phase!='fight')return;const h=[sum(0),sum(1)],T=B.tt||0;let need=1;for(let sd=0;sd<2;sd++){const raw=Math.max(0,B._hs[sd]-h[sd])/Math.max(dt,1e-3)/Math.max(B._slow,.02);B._rt[sd]=B._rt[sd]*.9+raw*.1;
    if(T<MIN&&B._rt[sd]>0&&h[sd]>0){const ttk=h[sd]/B._rt[sd];need=Math.min(need,Math.max(.03,ttk/Math.max(.5,MIN-T)))}}
    B._hs=h;B._slow=T>=MIN?1:B._slow*.85+need*.15}catch(e){}}})(stepF);
  /* 2) بلا حد */
- ['oil','restaurant','house'].forEach(k=>{if(DEF[k])DEF[k].max=999});
- setInterval(()=>{const m=$('menu');if(!m||m.style.display=='none')return;m.querySelectorAll('small').forEach(e=>{if(e.textContent.includes('/999)'))e.textContent=e.textContent.replace('/999)','/∞)')})},300);
+ ['oil','restaurant','house'].forEach(k=>{if(DEF[k])DEF[k].max=30});
+ setInterval(()=>{const m=$('menu');if(!m||m.style.display=='none')return;m.querySelectorAll('small').forEach(e=>{0})},300);
  /* 3) كل ثكنة / مصنع دبابات / مصنع طائرات يقلل وقت التدريب 5% */
  const CB={inf:'barracks',arm:'tankfac',air:'airfac'};window._trK=c=>Math.max(.4,1-.05*S.b.filter(b=>b[0]==CB[c]).length);
- setInterval(()=>{try{(S.tq||[]).forEach(q=>{if(q._r||q.left==null)return;const u=UN.find(x=>x.k==q.k);if(!u)return;q._r=1;q.left=Math.max(1,Math.round(q.left*_trK(u.c)))})}catch(e){}},200);
+ 
 })();
 ;hud();checkQ();requestAnimationFrame(frame);
 
