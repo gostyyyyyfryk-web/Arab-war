@@ -5795,7 +5795,7 @@ realMap=(function(prev){return async function(force){if(!onl())return;const now=
 newOpp=function(o){const L=lvl(),gp=Math.max(800,gP()),ap=Math.max(500,aP()),lv=Math.max(2,Math.min(55,L+Math.floor(Math.random()*5)-2));
  Object.assign(o,{n:OPN[Math.floor(Math.random()*OPN.length)]+' '+NPCN[Math.floor(Math.random()*NPCN.length)],lv,cl:OPC[Math.floor(Math.random()*OPC.length)],s:Math.floor(Math.random()*8),ground:fairArmy(gp*(.8+Math.random()*.35),false,lv),air:fairArmy(ap*(.8+Math.random()*.35),true,lv)})};
 function fairArmy(T,air,lv){let best=null;for(let l=lv;l<=55;l+=2){const a=armyFor(T,air,l),p=rpow(a);if(!best||Math.abs(p-T)<Math.abs(rpow(best)-T))best=a;if(p>=T*.8)break}return best||{}}
-function oppFair(){try{const gp=Math.max(800,gP()),ap=Math.max(500,aP());let ch=0;OP2.forEach((o,i)=>{if(o.real)return;const g=rpow(o.ground||{}),a=rpow(o.air||{});if(g>gp*1.6||g<gp*.45||a>ap*1.8){newOpp(o);S.opx[i]={n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air};ch=1}});if(ch){save();if($('map').style.display=='block'){const ms=$('ms'),sl=ms?ms.scrollLeft:0;mapUI();if(ms)ms.scrollLeft=sl}}}catch(e){}}
+function oppFair(){try{const gp=Math.max(800,gP()),ap=Math.max(500,aP());let ch=0;OP2.forEach((o,i)=>{if(o.real||(window._isBot&&_isBot(o)))return;const g=rpow(o.ground||{}),a=rpow(o.air||{});if(g>gp*1.6||g<gp*.45||a>ap*1.8){newOpp(o);S.opx[i]={n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air};ch=1}});if(ch){save();if($('map').style.display=='block'){const ms=$('ms'),sl=ms?ms.scrollLeft:0;mapUI();if(ms)ms.scrollLeft=sl}}}catch(e){}}
 setTimeout(oppFair,4000);setInterval(oppFair,60000);
 /* --- الهجوم الجوي يفتح في المستوى 5 (الحملة مستثناة) --- */
 const AIR_LV=5;
@@ -7218,7 +7218,43 @@ document.head.insertAdjacentHTML('beforeend','<style>#msn .oi2{color:#ffb070;fon
 ;/* ===== v303: تدريب أسرع 25% + المقاتلة تفتح في المستوى 15 + النخبة السوداء نفدت ===== */
 UN.forEach(u=>{if(u.s)u.s=Math.max(1,Math.round(u.s*.75))});(function(){const j=UN.find(u=>u.k=='jet');if(j)j.lv=15})();try{if(S.bm&&S.bm.q)S.bm.q.Bspec=0}catch(e){}
 ;/* ===== v304: ضبط قوة مدرعة القتال 149 + بيكب رشاش 179 + الطائرة الروسية 544 + الأمريكية 579 ===== */
-(function(){const set=(k,o)=>{const u=UN.find(x=>x.k==k);if(u)Object.assign(u,o)};set('tnk',{hp:248});set('rkt',{hp:224});set('rus',{hp:320});set('usa',{hp:331,d:21})})();
+(function(){const set=(k,o)=>{const u=UN.find(x=>x.k==k);if(u)Object.assign(u,o)};set('tnk',{hp:248});set('rkt',{hp:224});set('rus',{hp:320});set('usa',{hp:331,d:22})})();
+;/* ===== v305: بوتات بقوة 300 ثابتة (20%) في خريطة الحرب + رسالة واضحة لبناء مصنع الدبابات ===== */
+(function(){window._isBot=o=>!!o&&!o.real&&JSON.stringify(o.ground||{})=='{"van":4}'&&JSON.stringify(o.air||{})=='{"hel":2}';
+ const mkBot=o=>{o.ground={van:4};o.air={hel:2};o.lv=Math.max(2,Math.min(12,lvl()));o.bot=1};
+ const n0=newOpp;newOpp=function(o){n0.apply(this,arguments);if(Math.random()<.2)mkBot(o)};
+ try{if(!S.botInit){S.botInit=1;S.opx=S.opx||{};OP2.forEach((o,i)=>{if(o.real||Math.random()>=.2)return;mkBot(o);S.opx[i]=Object.assign(S.opx[i]||{},{n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air})});save()}}catch(e){}
+ setInterval(()=>{try{if($('map').style.display!='block')return;const els=[...document.querySelectorAll('#mi .op')];OP2.forEach((o,i)=>{if(!_isBot(o)||!els[i])return;const pw=els[i].querySelector('.mkx .pw');if(pw&&pw.textContent!='300')pw.textContent='300';const t=els[i].querySelectorAll('.mkx .mt');t.forEach(x=>x.style.setProperty('--c','#2fbf4a'))})}catch(e){}},300);
+ /* رسالة مصنع الدبابات */
+ document.head.insertAdjacentHTML('beforeend','<style>#tfw{margin:8px 10px;padding:12px 10px;border-radius:12px;background:linear-gradient(#b3261e,#6e120d);border:2px solid #ffb4a8;color:#fff;font-weight:900;font-size:15px;text-align:center;line-height:1.6;box-shadow:0 0 14px #ff3b2f88;animation:tfwp 1.2s infinite alternate}#tfw small{display:block;font-size:12px;color:#ffe0da;font-weight:700}@keyframes tfwp{to{box-shadow:0 0 22px #ff3b2fcc}}</style>');
+ const noTF=()=>!S.b.some(b=>b[0]=='tankfac'),armOpen=()=>UN.some(u=>u.c=='arm'&&u.lv<=lvl()&&u.lv<99);
+ setInterval(()=>{try{const a=$('army');const on=a&&getComputedStyle(a).display!='none'&&a.querySelector('.cats i.on[data-c="arm"]');let w=$('tfw');
+  if(on&&noTF()){if(!w){const c=a.querySelector('.cats');if(c){c.insertAdjacentHTML('afterend','<div id="tfw">⚠️ فتحت المدرعات! يجب عليك بناء مبنى الدبابات (مصنع دبابات)<small>اضغط زر «بناء» في الأسفل وابنِ مصنع الدبابات حتى تقدر تدرّب المدرعات والدبابات</small></div>');const lk=a.querySelector('.lk');if(lk)lk.style.display='none'}}}else if(w)w.remove();
+  if(armOpen()&&noTF()&&!S._tfMsg){S._tfMsg=1;save();setTimeout(()=>toast('⚠️ فتحت المدرعات! يجب عليك بناء مبنى الدبابات لتدريبها'),1500)}}catch(e){}},400);
+ document.addEventListener('click',e=>{const b=e.target.closest('#army button[data-b]');if(!b)return;const u=UN.find(x=>x.k==b.dataset.b);if(u&&u.c=='arm'&&noTF())toast('⚠️ يجب عليك بناء مبنى الدبابات أولاً')},true);
+})();
+;/* ===== v306: توزيع الخصوم: 60% أقوى · 20% أضعف · 20% نفس القوة (+ البوتات 20%) ===== */
+(function(){const near=(T,air,lv)=>{let best=null,bd=1e18;for(let l=2;l<=55;l++){for(let t=0;t<4;t++){const a=armyFor(T,air,l),d=Math.abs(rpow(a)-T);if(d<bd){bd=d;best=a}}if(bd<T*.03)break}return best||{}};const pick=()=>{const r=Math.random();return r<.6?1.12+Math.random()*.33:r<.8?.6+Math.random()*.22:.96+Math.random()*.08};
+ newOpp=function(o){const L=lvl(),gp=Math.max(150,gP()),ap=Math.max(150,aP()),lv=Math.max(2,Math.min(55,L+Math.floor(Math.random()*5)-2)),k=pick();delete o.bot;
+  Object.assign(o,{n:OPN[Math.floor(Math.random()*OPN.length)]+' '+NPCN[Math.floor(Math.random()*NPCN.length)],lv:k>1.1?Math.min(55,lv+2):lv,cl:OPC[Math.floor(Math.random()*OPC.length)],s:Math.floor(Math.random()*8),ground:near(gp*k,false,lv),air:near(ap*k,true,lv)});
+  if(Math.random()<.2){o.ground={van:4};o.air={hel:2};o.lv=Math.max(2,Math.min(12,L));o.bot=1}};
+ try{if(!S.distV){S.distV=1;S.opx=S.opx||{};OP2.forEach((o,i)=>{if(o.real)return;newOpp(o);S.opx[i]={n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air}});save()}}catch(e){}})();
+;/* ===== v306: توزيع الخصوم: 50% أقوى · 30% نفس القوة · 20% أضعف (بوت 300) ===== */
+(function(){const mkBot=o=>{o.ground={van:4};o.air={hel:2};o.lv=Math.max(2,Math.min(12,lvl()));o.bot=1};
+ const roll=(o,kind)=>{const L=lvl(),gp=Math.max(300,gP()),ap=Math.max(300,aP());
+  Object.assign(o,{n:OPN[Math.floor(Math.random()*OPN.length)]+' '+NPCN[Math.floor(Math.random()*NPCN.length)],cl:OPC[Math.floor(Math.random()*OPC.length)],s:Math.floor(Math.random()*8)});delete o.bot;
+  if(kind=='w'){if(gp>420){mkBot(o);return}const f=.6+Math.random()*.15;o.lv=Math.max(2,L-2);o.ground=fairArmy(gp*f,false,o.lv);o.air=fairArmy(ap*f,true,o.lv);return}
+  const f=kind=='s'?1.15+Math.random()*.25:.95+Math.random()*.1;o.lv=Math.max(2,Math.min(55,L+(kind=='s'?1+Math.floor(Math.random()*3):Math.floor(Math.random()*3)-1)));o.ground=fairArmy(gp*f,false,o.lv);o.air=fairArmy(ap*f,true,o.lv)};
+ newOpp=function(o){const r=Math.random();roll(o,r<.2?'w':r<.5?'e':'s')};
+ try{if(!S.dist306){S.dist306=1;S.opx=S.opx||{};const pat=['s','s','s','e','e','w'].sort(()=>Math.random()-.5);OP2.forEach((o,i)=>{if(o.real)return;roll(o,pat[i%pat.length]);S.opx[i]={n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air}});save()}}catch(e){console.warn(e)}
+})();
+;/* ===== v306: توزيع الخصوم: 45% أقوى، 30% أضعف، 25% نفس القوة (+ 20% بوتات 300) ===== */
+(function(){const pick=()=>{const r=Math.random();return r<.45?1.18+Math.random()*.32:r<.75?.6+Math.random()*.25:.96+Math.random()*.08};
+ const mkBot=o=>{o.ground={van:4};o.air={hel:2};o.lv=Math.max(2,Math.min(12,lvl()));o.bot=1};
+ newOpp=function(o){const L=lvl(),gp=Math.max(800,gP()),ap=Math.max(500,aP()),f=pick(),lv=Math.max(2,Math.min(55,L+Math.round((f-1)*8)+Math.floor(Math.random()*3)-1));
+  Object.assign(o,{n:OPN[Math.floor(Math.random()*OPN.length)]+' '+NPCN[Math.floor(Math.random()*NPCN.length)],lv,cl:OPC[Math.floor(Math.random()*OPC.length)],s:Math.floor(Math.random()*8),bot:0,ground:fairArmy(gp*f,false,lv),air:fairArmy(ap*f,true,lv)});
+  if(Math.random()<.2)mkBot(o)};
+ try{if(!S.oppDist){S.oppDist=1;S.opx=S.opx||{};OP2.forEach((o,i)=>{if(o.real||_isBot(o))return;newOpp(o);S.opx[i]={n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air}});save()}}catch(e){}})();
 ;hud();checkQ();requestAnimationFrame(frame);
 
 
