@@ -2061,10 +2061,10 @@ function msIcon(c,ic){const x=c.getContext('2d'),W=c.width;x.clearRect(0,0,W,W);
   else if(k=='flag'){x.fillStyle='#5a3a1c';x.fillRect(-16,-28,4,56);x.fillStyle='#2ecc40';x.beginPath();x.moveTo(-12,-28);x.quadraticCurveTo(6,-30,24,-22);x.lineTo(-12,-8);x.closePath();x.fill();x.strokeStyle='#0a4a10';x.stroke();x.fillStyle='#4a7a3a';x.fillRect(-26,24,52,6)}
   x.restore()}}
 function msUI(){const p=$('msn'),L=MS.map(m=>({m,v:Math.min(m.go,m.v()||0),done:S.mq.includes(m.id)})),ord=x=>x.done?2:x.v>=x.m.go?0:1;L.sort((a,b)=>ord(a)-ord(b));
- const rw=r=>[r.g?`<span><i class="ic">${IC.coin}</i>${fmt(r.g)}</span>`:'',r.s?`<span class="st2">⭐ ${r.s}</span>`:''].join('');
+ const rw=r=>[r.g?`<span><i class="ic">${IC.coin}</i>${fmt(r.g)}</span>`:'',r.s?`<span class="st2">⭐ ${r.s}</span>`:'',r.e?`<span class="oi2">🛢️ ${r.e}</span>`:''].join('');
  p.innerHTML=`<div class="tabs"><span class="on">📋 المهام</span><b id="msx">✖</b></div><div class="ttl">أنجزت ${S.mq.length}/${MS.length} مهمة · اجمع الجوائز عند الإكمال</div>`+L.map(x=>`<div class="msr ${x.done?'dn':''}"><canvas width="96" height="96" data-ms="${x.m.id}"></canvas><div class="msb"><b>${x.m.n}</b><div class="msp"><i style="width:${Math.round(x.v/x.m.go*100)}%"></i><span>${fmt(x.v)}/${fmt(x.m.go)}</span></div><div class="msw">${rw(x.m.r)}</div></div>${x.done?'<em>✔</em>':x.v>=x.m.go?`<button data-msc="${x.m.id}">استلام</button>`:''}</div>`).join('');
  p.querySelectorAll('canvas[data-ms]').forEach(c=>msIcon(c,MS.find(m=>m.id==c.dataset.ms).ic))}
-$('msn').onclick=e=>{if(e.target.id=='msx')return show('');const t=e.target.closest('[data-msc]');if(!t)return;const m=MS.find(x=>x.id==t.dataset.msc);if(!m||S.mq.includes(m.id)||(m.v()||0)<m.go)return;S.mq.push(m.id);if(m.r.g)S.m+=m.r.g;if(m.r.s)S.md=(S.md||0)+m.r.s;addXP(50);save();hud();toast('🎁 استلمت جائزة: '+m.n);Au();if(AC&&!mute){casings(.22);MUS.start()}msUI()};
+$('msn').onclick=e=>{if(e.target.id=='msx')return show('');const t=e.target.closest('[data-msc]');if(!t)return;const m=MS.find(x=>x.id==t.dataset.msc);if(!m||S.mq.includes(m.id)||(m.v()||0)<m.go)return;S.mq.push(m.id);if(m.r.g)S.m+=m.r.g;if(m.r.s)S.md=(S.md||0)+m.r.s;if(m.r.e)S.e=(S.e||0)+m.r.e;addXP(50);save();hud();toast('🎁 استلمت جائزة: '+m.n);Au();if(AC&&!mute){casings(.22);MUS.start()}msUI()};
 const msClaim=()=>MS.filter(m=>!S.mq.includes(m.id)&&(m.v()||0)>=m.go).length;
 $('qb').onclick=()=>{snd('click');show('msn')};
 hud=(function(prev){return function(){prev();try{$('qn').textContent=msClaim();$('qn').style.background=msClaim()?'#e33':'#2a8f1f'}catch(e){}}})(hud);
@@ -7119,6 +7119,30 @@ document.head.insertAdjacentHTML('beforeend','<style>.mkx .mt{position:absolute;
 document.head.insertAdjacentHTML('beforeend','<style>#wrap #bt #ub .ucd .usl{position:absolute;right:5px;top:22px;font:900 10px Tahoma;text-shadow:0 1px 2px #000;direction:ltr}#wrap #bt #ub .ucd .upw{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:900 10px Tahoma;color:#ffd84a;text-shadow:0 1px 2px #000;direction:ltr;pointer-events:none}</style>');
 (function(){const BB=new WeakMap();const bbox=c=>{let b=BB.get(c);if(b)return b;try{const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;for(let y=0;y<c.height;y+=2)for(let i=0;i<c.width;i+=2)if(d[(y*c.width+i)*4+3]>140){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}b=x1>x0?[x0,y0,x1-x0,y1-y0]:[0,0,c.width,c.height]}catch(e){b=[0,0,c.width,c.height]}BB.set(c,b);return b};
  const old=buildUB;buildUB=function(){old();try{document.querySelectorAll('#ub .ucd canvas').forEach(cn=>{const k=cn.parentNode.dataset.k,V=VIMG[k];if(!V||!V.p)return;const c=cn.getContext('2d'),[x,y,w,h]=bbox(V.p),s=Math.min(cn.width*.94/w,cn.height*.94/h);c.clearRect(0,0,cn.width,cn.height);c.drawImage(V.p,x,y,w,h,(cn.width-w*s)/2,(cn.height-h*s)/2,w*s,h*s)})}catch(e){}}})();
+;/* ===== v298: تمرير شريط الوحدات بالسحب + دخول سريع واحترافي للوحدات ===== */
+document.head.insertAdjacentHTML('beforeend','<style>#wrap #bt #ub,#wrap #bt #ub *{touch-action:pan-x!important}#wrap #bt #ub{overflow-x:auto!important;-webkit-overflow-scrolling:touch;scroll-behavior:auto;scrollbar-width:none}#wrap #bt #ub::-webkit-scrollbar{display:none}</style>');
+(function(){const ub=$('ub');let sx=0,sl=0,drag=false,down=false,moved=0;
+ ub.addEventListener('pointerdown',e=>{down=true;drag=false;sx=e.clientX;sl=ub.scrollLeft;moved=0},{passive:true});
+ window.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>6)drag=true;if(drag){ub.scrollLeft=sl-dx;moved=Math.abs(dx)}},{passive:true});
+ window.addEventListener('pointerup',()=>{down=false;setTimeout(()=>{drag=false},0)},{passive:true});
+ ub.addEventListener('click',e=>{if(moved>6){e.stopImmediatePropagation();e.preventDefault();moved=0}},true);
+ const keep=buildUB;buildUB=function(){const x=ub.scrollLeft;keep();ub.scrollLeft=x}})();
+enterU=function(u){u.tx=u.gx;u.ty=u.gy;const far=u.c=='air'?7:4.2;u.sx=u.gx+far;u.sy=u.gy+far;u.gx=u.sx;u.gy=u.sy;u.ent=1;u.et=0;u.ed=u.c=='air'?.55:u.c=='arm'?.6:.5;try{snd(u.c=='air'?'jet':u.c=='arm'?'tank':'click')}catch(e){}};
+entryStep=function(dt){B2.u.forEach(u=>{if(!u.ent)return;if(u.sx==null){u.sx=u.gx;u.sy=u.gy;u.et=0;u.ed=.55}u.et+=dt;const a=Math.min(1,u.et/u.ed),e=1-Math.pow(1-a,3);
+  u.gx=u.sx+(u.tx-u.sx)*e;u.gy=u.sy+(u.ty-u.sy)*e;
+  if(u.c!='air'){u.dc=(u.dc||0)-dt;if(u.dc<=0&&a<.92){u.dc=.035;const p=bP(u.gx,u.gy);B2.fx.push({t:'du',x:p[0]+(Math.random()-.5)*10,y:p[1]-2,l:.55,r:u.c=='arm'?11:6})}}
+  if(a>=1){u.gx=u.tx;u.gy=u.ty;u.ent=0;u.sx=null;u._ht=performance.now()-80;const p=bP(u.gx,u.gy);if(u.c!='air'){for(let i=0;i<5;i++)B2.fx.push({t:'du',x:p[0]+(Math.random()-.5)*28,y:p[1]-2+(Math.random()-.5)*8,l:.8,r:u.c=='arm'?16:9})}}});
+ B2.fx=B2.fx.filter(f=>(f.l-=dt)>0)};
+;/* ===== v299: المهام تعطي نفط ===== */
+MS.forEach(m=>{if(!m.r)m.r={};if(m.r.e==null)m.r.e=Math.max(10,Math.min(200,Math.round(((m.r.g||0)/1000)*2+(m.r.s||0)*5)))});
+document.head.insertAdjacentHTML('beforeend','<style>#msn .oi2{color:#ffb070;font-weight:900}</style>');
+;/* ===== v300: لا خروج ولا انسحاب بعد بدء المعركة ===== */
+(function(){const lock=()=>!!(B2&&B2.phase=='fight'&&!B2.replay);
+ document.head.insertAdjacentHTML('beforeend','<style>body.blk #back,body.blk #bex{display:none!important}</style>');
+ setInterval(()=>document.body.classList.toggle('blk',lock()),150);
+ ['back','bex'].forEach(id=>{const el=$(id);if(el)el.addEventListener('click',e=>{if(lock()){e.stopImmediatePropagation();e.preventDefault();toast('⚔️ لا يمكنك الخروج بعد بدء المعركة')}},true)});
+ const sh=show;show=function(n){if(lock()&&$('bt').style.display!='none'&&n!=='bt')return;return sh.apply(this,arguments)};
+})();
 ;hud();checkQ();requestAnimationFrame(frame);
 
 
