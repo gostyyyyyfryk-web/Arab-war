@@ -1165,7 +1165,7 @@ function clockIcon(m,x,y,t,num,label){const r=13,txt=num!=null?'×'+num:label;m.
  m.fillStyle='#ffd24d';m.textAlign='left';m.textBaseline='middle';m.fillText(txt,2*r+9,cy+1);m.restore()}
 function clockOverlay(t){if(VISIT)return;const m=main,info=trainInfo(),now=Date.now();
  S.b.forEach(b=>{const k=b[0],D=DEF[k];let num=null,label=null;
-  if(info.has(b))num=info.get(b);else if((k=='restaurant'||k=='oil')&&!((b[4]||0)>=1)){label=fmtT((10800000)-(now-(b[3]||now)))}else return;
+  if(info.has(b))num=info.get(b);else if((k=='restaurant'||k=='oil')&&!((b[4]||0)>=1)){label=fmtT((k=='oil'?3600000:10800000)-(now-(b[3]||now)))}else return;
   const z={barracks:52,tankfac:64,airfac:78,restaurant:46,oil:50}[k]||60,p=P(b[1]+D.w/2,b[2]+D.d/2,z);clockIcon(m,p[0],p[1]-8+Math.sin(t/350+b[1])*1.6,t,num,label)})}
 const jet0=jet;jet=function(t){jet0(t);try{clockOverlay(t)}catch(e){}};
 /* بئر النفط */
@@ -1185,13 +1185,13 @@ function thumb(k){if(TMB[k])return TMB[k];const D=DEF[k],cn=document.createEleme
  return TMB[k]=cn}
 function menuUI(){const m=$('menu'),L=lvl(),sig=L+'|'+Object.keys(DEF).map(k=>S.b.filter(b=>b[0]==k).length).join(',')+'|'+bestOwned('inf')+bestOwned('arm');if(m._sig==sig)return;m._sig=sig;
  m.innerHTML=Object.keys(DEF).filter(k=>k!='hq').sort((a,b)=>(((DEF[a].lv||0)>L)-((DEF[b].lv||0)>L))||((DEF[a].lv||0)-(DEF[b].lv||0))).map(k=>{const D=DEF[k],n=S.b.filter(b=>b[0]==k).length,lock=D.lv>L,full=n>=D.max;
-  return `<div class="card" data-k="${k}" style="${lock||full?'opacity:.55':''}"><canvas width="260" height="220" data-th="${k}"></canvas>${D.n}<br><span style="display:inline-flex;gap:3px;align-items:center"><i class="ic">${IC.coin}</i>${fmt(D.c)}</span><br><small>${lock?'المستوى '+D.lv+' مطلوب':full?'الحد الأقصى '+D.max:(k=='restaurant'?'+10000 / 3 س':k=='oil'?'+10 نفط / 3 س':k=='house'?'+25,000 ذهب / 24 س':(BC[k]||k=='armory')?'ينتج وحدات':'مبنى دعم')+' ('+n+'/'+D.max+')'}</small></div>`}).join('');
+  return `<div class="card" data-k="${k}" style="${lock||full?'opacity:.55':''}"><canvas width="260" height="220" data-th="${k}"></canvas>${D.n}<br><span style="display:inline-flex;gap:3px;align-items:center"><i class="ic">${IC.coin}</i>${fmt(D.c)}</span><br><small>${lock?'المستوى '+D.lv+' مطلوب':full?'الحد الأقصى '+D.max:(k=='restaurant'?'+10000 / 3 س':k=='oil'?'+10 نفط / ساعة':k=='house'?'+25,000 ذهب / 24 س':(BC[k]||k=='armory')?'ينتج وحدات':'مبنى دعم')+' ('+n+'/'+D.max+')'}</small></div>`}).join('');
  m.querySelectorAll('canvas[data-th]').forEach(c=>{try{c.getContext('2d').drawImage(thumb(c.dataset.th),0,0)}catch(e){}})}
 const jetMenuTick=setInterval(()=>{if($('menu').style.display=='flex')menuUI()},1000);
 /* إنتاج النفط: 10 كل ساعة */
-setInterval(()=>{if(VISIT)return;const now=Date.now();S.b.forEach(b=>{if(b[0]!='oil')return;if(!b[3])b[3]=now;const raw=(now-b[3])/10800000;if(raw>=1){if((b[4]||0)>=1){b[3]=now;return}b[4]=1;b[3]=now;toast('🛢️ نفط جاهز للجمع');save()}});
- if(selB&&selB[0]=='oil'){const left=10800000-(Date.now()-(selB[3]||Date.now()));$('bi').textContent='+10 نفط كل 3 ساعات · التالي '+fmtT(left)}},1000);
-function selectB(b){selB=b;selT=performance.now();const bi=$('binfo');if(!b){bi.style.display='none';return}const D=DEF[b[0]];$('bn').textContent=D.n;$('bi').textContent=b[0]=='oil'?'+10 نفط كل 3 ساعات':D.m?'+'+D.m+' ذهب/ث':'';
+setInterval(()=>{if(VISIT)return;const now=Date.now();S.b.forEach(b=>{if(b[0]!='oil')return;if(!b[3])b[3]=now;const raw=(now-b[3])/3600000;if(raw>=1){if((b[4]||0)>=1){b[3]=now;return}b[4]=1;b[3]=now;toast('🛢️ نفط جاهز للجمع');save()}});
+ if(selB&&selB[0]=='oil'){const left=3600000-(Date.now()-(selB[3]||Date.now()));$('bi').textContent='+10 نفط كل ساعة · التالي '+fmtT(left)}},1000);
+function selectB(b){selB=b;selT=performance.now();const bi=$('binfo');if(!b){bi.style.display='none';return}const D=DEF[b[0]];$('bn').textContent=D.n;$('bi').textContent=b[0]=='oil'?'+10 نفط كل ساعة':D.m?'+'+D.m+' ذهب/ث':'';
  const isA=!!BC[b[0]];$('bt2').style.display=(isA||(b[0]=='hq'&&!VISIT))?'block':'none';$('bt2').textContent=b[0]=='hq'?'الجيش والمخزن':'تدريب الوحدات';bi.style.display='flex';snd('click')}
 $('bt2').onclick=()=>{if(!selB||VISIT)return;if(selB[0]=='hq'){cat='inf';atab='stash';show('army')}else if(BC[selB[0]]){cat=BC[selB[0]];atab='units';show('army')}};
 /* ===== ساحة المعركة الأرضية ===== */
@@ -3716,7 +3716,7 @@ collect=(function(prev){return function(b){if(b[0]!='silo')return prev(b);const 
 /* زر التسريع في لوحة المبنى */
 $('binfo').insertAdjacentHTML('beforeend','<button id="bspd" style="display:none"></button>');
 document.head.insertAdjacentHTML('beforeend',`<style>#bspd{padding:7px 10px;border-radius:8px;border:2px solid #fff0b0;background:linear-gradient(#ffd866,#c98a12);color:#2a1700;font-weight:900;font-family:inherit;font-size:12px;white-space:nowrap;box-shadow:0 2px 0 #6a4200}</style>`);
-const PRODB={restaurant:{cap:12,per:10800000,txt:'ذهب المطعم'},oil:{cap:24,per:10800000,txt:'نفط البئر'},house:{cap:4,per:typeof HPER!='undefined'?HPER:10800000,txt:'ذهب البيت'}};
+const PRODB={restaurant:{cap:12,per:10800000,txt:'ذهب المطعم'},oil:{cap:24,per:3600000,txt:'نفط البئر'},house:{cap:4,per:typeof HPER!='undefined'?HPER:10800000,txt:'ذهب البيت'}};
 function bspdInfo(b){if(!b||VISIT)return null;if(isC(b))return null;const k=b[0];
  if(PRODB[k])return {t:'⚡ تسريع ('+SPD_B+' ⭐)',c:SPD_B,go:()=>{const P0=PRODB[k];if((b[4]||0)>=P0.cap)return toast('المخزون ممتلئ — اجمعه أولاً'),0;b[4]=(b[4]||0)+1;b[3]=Date.now();toast('⚡ '+P0.txt+' جاهز للجمع');return 1}};
  const c=BC[k];if(c){const idx=S.tq.map((x,i)=>i).filter(i=>{const u=UN.find(v=>v.k==S.tq[i].k);return u&&u.c==c});if(!idx.length)return null;const cost=idx.reduce((s,i)=>s+spdC(S.tq[i].left),0);return {t:'⚡ تسريع التدريب ('+cost+' ⭐)',c:0,go:()=>{spdTrain(idx);return 2}}}
