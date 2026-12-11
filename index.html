@@ -7334,21 +7334,41 @@ document.head.insertAdjacentHTML('beforeend','<style>#msn .oi2{color:#ffb070;fon
 (function(){
  UN.forEach(u=>{if(u.c=='inf'&&!u.bm)u.g=Math.round(u.g*1.1)});
  const ab=$('bauto').onclick;$('bauto').onclick=function(){if(B2&&B2._autoT&&performance.now()-B2._autoT<1500)return;if(B2)B2._autoT=performance.now();return ab.apply(this,arguments)};
- const bo=bc.onclick;bc.onclick=function(e){if(B2&&B2.phase=='deploy'&&!B2.war&&B2.u.filter(u=>!u.s).length>=SLOTS.length)return toast('الحد الأقصى '+SLOTS.length+' وحدات');return bo.apply(this,arguments)};
+ const bo=bc.onclick;bc.onclick=function(e){if(B2&&B2.phase=='deploy'&&!B2.war&&B2.v){const r=bc.getBoundingClientRect(),[ox,oy,k]=B2.v,sx=(e.clientX-r.left)/k-ox,sy=(e.clientY-r.top)/k-oy,gx=Math.floor((sx/TBW+sy/TBH)/2),gy=Math.floor((sy/TBH-sx/TBW)/2);
+  const ex=B2.u.find(u=>!u.s&&Math.floor(UX(u))==gx&&Math.floor(UY(u))==gy);
+  if(ex&&B2.sel&&B2.sel!=ex.k&&B2.avail[B2.sel]>0){B2.avail[ex.k]=(B2.avail[ex.k]||0)+1;B2.u.splice(B2.u.indexOf(ex),1);const u=mkU(B2.sel,0,gx+.5,gy+.5);B2.u.push(u);B2.avail[B2.sel]--;snd('click');buildUB();return}
+  if(!ex&&B2.u.filter(u=>!u.s).length>=SLOTS.length)return toast('اضغط على وحدة في الساحة لإزالتها أو تبديلها')}
+ return bo.apply(this,arguments)};
 })();
 ;/* ===== v312: توزيع الخصوم 55% أقوى، 30% نفس القوة، 15% أضعف — بقوة أقوى 6 وحدات ===== */
 (function(){
  const six=(T,air,lv)=>{let pool=UN.filter(u=>!u.bm&&(air?u.c=='air':u.c!='air')&&u.lv<=lv+12);if(pool.length<3||6*Math.max(...pool.map(upw))<T*.97)pool=UN.filter(u=>!u.bm&&(air?u.c=='air':u.c!='air'));
   pool=pool.map(u=>[u.k,upw(u)]).sort((a,b)=>a[1]-b[1]);const o={};let left=T;
   for(let i=6;i>0;i--){const per=left/i;let best=pool[0];pool.forEach(q=>{if(Math.abs(q[1]-per)<Math.abs(best[1]-per))best=q});o[best[0]]=(o[best[0]]||0)+1;left-=best[1]}return o};
- const pick=()=>{const r=Math.random();return r<.55?['s',1.1+Math.random()*.3]:r<.85?['e',.97+Math.random()*.06]:['w',.6+Math.random()*.25]};
+ const pick=()=>{const r=Math.random();return r<.30?['s',1.1+Math.random()*.3]:r<.80?['e',.97+Math.random()*.06]:['w',.6+Math.random()*.25]};
  const gen=o=>{const L=lvl(),gp=Math.max(300,gP()),ap=Math.max(300,aP()),[t,f]=pick();delete o.real;
   if(t=='w'&&Math.random()<.5){Object.assign(o,{n:OPN[Math.floor(Math.random()*OPN.length)]+' '+NPCN[Math.floor(Math.random()*NPCN.length)],cl:OPC[Math.floor(Math.random()*OPC.length)],s:Math.floor(Math.random()*8),ground:{van:4},air:{hel:2},lv:Math.max(2,Math.min(12,L)),bot:1});return}
   const lv=Math.max(2,Math.min(55,L+(t=='s'?1+Math.floor(Math.random()*4):t=='w'?-1-Math.floor(Math.random()*3):Math.floor(Math.random()*3)-1)));
   Object.assign(o,{n:OPN[Math.floor(Math.random()*OPN.length)]+' '+NPCN[Math.floor(Math.random()*NPCN.length)],lv,cl:OPC[Math.floor(Math.random()*OPC.length)],s:Math.floor(Math.random()*8),bot:0,ground:six(gp*f,false,lv),air:six(ap*f,true,lv)})};
  newOpp=function(o){for(let i=0;i<20;i++){gen(o);if(!(window._oppHid&&_oppHid('n:'+o.n)))return}};
  oppFair=function(){};
- try{if(!S.dist312){S.dist312=1;S.opx=S.opx||{};OP2.forEach((o,i)=>{if(o.real)return;newOpp(o);S.opx[i]={n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air}});save()}}catch(e){}
+ try{if(!S.dist315){S.dist315=1;S.dist312=1;S.opx=S.opx||{};OP2.forEach((o,i)=>{if(o.real)return;newOpp(o);S.opx[i]={n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air}});save()}}catch(e){}
+})();
+;/* ===== v314: غنيمة كاملة كما في الخريطة، الحملة +20K، تحديث الخريطة بلا حد ===== */
+(function(){
+ endB2=(function(prev){return function(w){const B=B2,o=B&&B.o,norm=B&&!B.war&&!B.train&&B.camp==null&&B.cq==null&&!B.replay&&o&&OP2.includes(o),camp=B&&B.camp!=null&&!B.war,L=norm?opLoot(o):0,m0=S.m;
+  const r=prev.apply(this,arguments);const win=w&&!(B&&B.draw);
+  try{if(norm&&win){const got=Math.round(S.m-m0),add=L-got;if(add>0){window.__ok=1;S.m+=add;setTimeout(()=>window.__ok=0,1000);
+    const br=$('br');if(br){const f0=fmt(got),f1=fmt(L);br.querySelectorAll('b,span,div').forEach(el=>{if(el.children.length==0&&el.textContent.trim()==f0)el.textContent=f1});const h=br.innerHTML;if(h.indexOf(f1)<0)br.innerHTML=h.replace(f0,f1)}save();hud()}}
+   if(camp&&win){window.__ok=1;S.m+=20000;setTimeout(()=>window.__ok=0,1000);save();hud();setTimeout(()=>toast('🎖️ مكافأة الحملة: +20K ذهب'),1200)}}catch(e){console.warn(e)}
+  return r}})(endB2);
+ mrefList=function(){S.mref=[];return S.mref};
+ mrefUI=function(){const b=$('mref');if(!b)return;b.classList.remove('off');const q=b.querySelector('b');if(q)q.textContent='∞'};
+ const NM=['الشرق الأوسط','آسيا','أوروبا'],b=$('mref');
+ if(b)b.onclick=e=>{e.stopPropagation();S.mapi=((S.mapi|0)+1)%3;OP2.forEach((o,i)=>{newOpp(o);S.opx[i]={n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air}});save();
+  b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');snd('click');$('pop').style.display='none';
+  const ms=$('ms'),sl=ms?ms.scrollLeft:0;mapUI();if(ms)ms.scrollLeft=sl;mrefUI();toast('🔄 خريطة '+NM[S.mapi]+' — خصوم جدد')};
+ mrefUI();
 })();
 ;hud();checkQ();requestAnimationFrame(frame);
 
