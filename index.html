@@ -889,8 +889,8 @@ function drawRest(b,t){const[k,x,y]=b;shadow(x,y,2,2,26);box(x,y,2,2,15,0,'#ecdc
  [[.5,2.5],[1.5,2.55]].forEach(([a,d])=>{const p=P(x+a,y+d);ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(p[0],p[1],8,3.500,0,0,7);ctx.fill();ctx.strokeStyle='#555';ctx.lineWidth=1.500;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0],p[1]-18);ctx.stroke();poly([[p[0]-11,p[1]-12],[p[0],p[1]-22],[p[0]+11,p[1]-12]],'#d9382c','#0004')})}
 function deco(b){const[k,x,y]=b;if(k=='barracks'){spr('vol',x+.3,y+1.28,30);spr('mar',x+.75,y+1.32,30);spr('hvy',x+1.2,y+1.28,30)}else if(k=='tankfac')spr('tnk',x+1.5,y+2.35,62);
  else if(k=='restaurant'){const left=Math.max(0,600000-(Date.now()-(b[3]||Date.now()))),p=P(x+1,y+1,64);ctx.fillStyle='#000b';ctx.fillRect(p[0]-22,p[1]-12,44,16);ctx.fillStyle='#ffd24d';ctx.font='bold 11px Tahoma';ctx.textAlign='center';ctx.fillText(Math.floor(left/60000)+':'+String(Math.floor(left%60000/1000)).padStart(2,'0'),p[0],p[1])}}
-setInterval(()=>{if(VISIT)return;const now=Date.now();S.b.forEach(b=>{if(b[0]!='restaurant')return;if(!b[3])b[3]=now;const raw=(now-b[3])/600000;if(raw>=1){if((b[4]||0)>=1){b[3]=now;return}b[4]=1;b[3]=now;toast('🍽️ ذهب المطعم جاهز للجمع');save()}});
- if(selB&&selB[0]=='restaurant'){const left=Math.max(0,600000-(now-(selB[3]||now)));$('bi').textContent='+10000 كل 10 دقائق · التالي '+Math.floor(left/60000)+':'+String(Math.floor(left%60000/1000)).padStart(2,'0')}},1000);
+setInterval(()=>{if(VISIT)return;const now=Date.now();S.b.forEach(b=>{if(b[0]!='restaurant')return;if(!b[3])b[3]=now;const raw=(now-b[3])/10800000;if(raw>=1){if((b[4]||0)>=1){b[3]=now;return}b[4]=1;b[3]=now;toast('🍽️ ذهب المطعم جاهز للجمع');save()}});
+ if(selB&&selB[0]=='restaurant'){const left=Math.max(0,10800000-(now-(selB[3]||now)));$('bi').textContent='+10000 كل 3 ساعات · التالي '+fmtT(left)}},1000);
 /* أصوات حربية وموسيقى هادئة */
 function warClick(){const n=performance.now();if(lastS.wc&&n-lastS.wc<90)return;lastS.wc=n;Au();noise(.04,.32,2600);tone(120,.08,'square',.075,60)}
 const snd0=snd;snd=function(k){if(k=='click')return warClick();snd0(k)};
@@ -1165,7 +1165,7 @@ function clockIcon(m,x,y,t,num,label){const r=13,txt=num!=null?'×'+num:label;m.
  m.fillStyle='#ffd24d';m.textAlign='left';m.textBaseline='middle';m.fillText(txt,2*r+9,cy+1);m.restore()}
 function clockOverlay(t){if(VISIT)return;const m=main,info=trainInfo(),now=Date.now();
  S.b.forEach(b=>{const k=b[0],D=DEF[k];let num=null,label=null;
-  if(info.has(b))num=info.get(b);else if((k=='restaurant'||k=='oil')&&!((b[4]||0)>=1)){label=fmtT((k=='oil'?3600000:600000)-(now-(b[3]||now)))}else return;
+  if(info.has(b))num=info.get(b);else if((k=='restaurant'||k=='oil')&&!((b[4]||0)>=1)){label=fmtT((10800000)-(now-(b[3]||now)))}else return;
   const z={barracks:52,tankfac:64,airfac:78,restaurant:46,oil:50}[k]||60,p=P(b[1]+D.w/2,b[2]+D.d/2,z);clockIcon(m,p[0],p[1]-8+Math.sin(t/350+b[1])*1.6,t,num,label)})}
 const jet0=jet;jet=function(t){jet0(t);try{clockOverlay(t)}catch(e){}};
 /* بئر النفط */
@@ -1185,13 +1185,13 @@ function thumb(k){if(TMB[k])return TMB[k];const D=DEF[k],cn=document.createEleme
  return TMB[k]=cn}
 function menuUI(){const m=$('menu'),L=lvl(),sig=L+'|'+Object.keys(DEF).map(k=>S.b.filter(b=>b[0]==k).length).join(',')+'|'+bestOwned('inf')+bestOwned('arm');if(m._sig==sig)return;m._sig=sig;
  m.innerHTML=Object.keys(DEF).filter(k=>k!='hq').sort((a,b)=>(((DEF[a].lv||0)>L)-((DEF[b].lv||0)>L))||((DEF[a].lv||0)-(DEF[b].lv||0))).map(k=>{const D=DEF[k],n=S.b.filter(b=>b[0]==k).length,lock=D.lv>L,full=n>=D.max;
-  return `<div class="card" data-k="${k}" style="${lock||full?'opacity:.55':''}"><canvas width="260" height="220" data-th="${k}"></canvas>${D.n}<br><span style="display:inline-flex;gap:3px;align-items:center"><i class="ic">${IC.coin}</i>${fmt(D.c)}</span><br><small>${lock?'المستوى '+D.lv+' مطلوب':full?'الحد الأقصى '+D.max:(k=='restaurant'?'+10000 / 10 د':k=='oil'?'+10 نفط / ساعة':k=='house'?'+5,000 ذهب / 3 س':(BC[k]||k=='armory')?'ينتج وحدات':'مبنى دعم')+' ('+n+'/'+D.max+')'}</small></div>`}).join('');
+  return `<div class="card" data-k="${k}" style="${lock||full?'opacity:.55':''}"><canvas width="260" height="220" data-th="${k}"></canvas>${D.n}<br><span style="display:inline-flex;gap:3px;align-items:center"><i class="ic">${IC.coin}</i>${fmt(D.c)}</span><br><small>${lock?'المستوى '+D.lv+' مطلوب':full?'الحد الأقصى '+D.max:(k=='restaurant'?'+10000 / 3 س':k=='oil'?'+10 نفط / 3 س':k=='house'?'+25,000 ذهب / 24 س':(BC[k]||k=='armory')?'ينتج وحدات':'مبنى دعم')+' ('+n+'/'+D.max+')'}</small></div>`}).join('');
  m.querySelectorAll('canvas[data-th]').forEach(c=>{try{c.getContext('2d').drawImage(thumb(c.dataset.th),0,0)}catch(e){}})}
 const jetMenuTick=setInterval(()=>{if($('menu').style.display=='flex')menuUI()},1000);
 /* إنتاج النفط: 10 كل ساعة */
-setInterval(()=>{if(VISIT)return;const now=Date.now();S.b.forEach(b=>{if(b[0]!='oil')return;if(!b[3])b[3]=now;const raw=(now-b[3])/3600000;if(raw>=1){if((b[4]||0)>=1){b[3]=now;return}b[4]=1;b[3]=now;toast('🛢️ نفط جاهز للجمع');save()}});
- if(selB&&selB[0]=='oil'){const left=3600000-(Date.now()-(selB[3]||Date.now()));$('bi').textContent='+10 نفط كل ساعة · التالي '+fmtT(left)}},1000);
-function selectB(b){selB=b;selT=performance.now();const bi=$('binfo');if(!b){bi.style.display='none';return}const D=DEF[b[0]];$('bn').textContent=D.n;$('bi').textContent=b[0]=='oil'?'+10 نفط كل ساعة':D.m?'+'+D.m+' ذهب/ث':'';
+setInterval(()=>{if(VISIT)return;const now=Date.now();S.b.forEach(b=>{if(b[0]!='oil')return;if(!b[3])b[3]=now;const raw=(now-b[3])/10800000;if(raw>=1){if((b[4]||0)>=1){b[3]=now;return}b[4]=1;b[3]=now;toast('🛢️ نفط جاهز للجمع');save()}});
+ if(selB&&selB[0]=='oil'){const left=10800000-(Date.now()-(selB[3]||Date.now()));$('bi').textContent='+10 نفط كل 3 ساعات · التالي '+fmtT(left)}},1000);
+function selectB(b){selB=b;selT=performance.now();const bi=$('binfo');if(!b){bi.style.display='none';return}const D=DEF[b[0]];$('bn').textContent=D.n;$('bi').textContent=b[0]=='oil'?'+10 نفط كل 3 ساعات':D.m?'+'+D.m+' ذهب/ث':'';
  const isA=!!BC[b[0]];$('bt2').style.display=(isA||(b[0]=='hq'&&!VISIT))?'block':'none';$('bt2').textContent=b[0]=='hq'?'الجيش والمخزن':'تدريب الوحدات';bi.style.display='flex';snd('click')}
 $('bt2').onclick=()=>{if(!selB||VISIT)return;if(selB[0]=='hq'){cat='inf';atab='stash';show('army')}else if(BC[selB[0]]){cat=BC[selB[0]];atab='units';show('army')}};
 /* ===== ساحة المعركة الأرضية ===== */
@@ -1360,11 +1360,11 @@ skyBG=function(c,W,H,t){c.drawImage(farmBG(W,H),0,0);
 /* --- شاشة النصر/الهزيمة مثل الصورة --- */
 function uCell(u,dead,enemy){return `<div class="vc ${dead?'dd':''} ${enemy?'en':''}"><canvas width="100" height="90" data-k="${u.k}"></canvas>${dead?'<i class="sk">☠</i>':''}</div>`}
 endB2=function(w){B2.phase='end';const mine=B2.u.filter(u=>!u.s),foe=B2.u.filter(u=>u.s),lost=mine.filter(u=>u.hp<=0);lost.forEach(u=>{S.u[u.k]=Math.max(0,(S.u[u.k]||0)-1)});
- const val=foe.reduce((s,u)=>s+UN.find(x=>x.k==u.k).g,0),loot=w?Math.round(val*.5):0,xp=w?300:60,L0=lvl();if(w){S.m+=loot;S.c+=2;S.md=(S.md||0)+5}addXP(xp);save();
+ const val=foe.reduce((s,u)=>s+UN.find(x=>x.k==u.k).g,0),loot=w?Math.round(val*.5):0,xp=w?300:60,L0=lvl();if(w){S.m+=loot;S.c+=2}addXP(xp);save();
  const L=lvl(),a=150*(L-1)*(L-1),b=150*L*L,pr=Math.max(0,Math.min(1,(S.xp-a)/(b-a))),pad=(arr,en)=>{let h=arr.map(u=>uCell(u,u.hp<=0,en)).join('');for(let i=arr.length;i<9;i++)h+='<div class="vc em"></div>';return h};
  $('br').innerHTML=`<div class="vic ${w?'':'lo'}"><div class="vt"><span class="wg">❮❮</span>${w?'نصر':'هزيمة'}<span class="wg">❯❯</span></div>
  <div class="vh"><div class="vp"><canvas id="vav1" width="104" height="104"></canvas><div><b>${esc(S.name||'القائد')}</b><small>المستوى ${L}</small></div></div>
- <div class="vm"><div>الغنائم: <b>${fmt(loot)}</b> <i class="ic">${IC.coin}</i> · <b>${w?'+5':'0'}</b> ★</div><div class="xb"><i style="width:${Math.round(pr*100)}%"></i><span>+${xp} خبرة</span></div></div>
+ <div class="vm"><div>الغنائم: <b>${fmt(loot)}</b> <i class="ic">${IC.coin}</i></div><div class="xb"><i style="width:${Math.round(pr*100)}%"></i><span>+${xp} خبرة</span></div></div>
  <div class="vp r"><div style="text-align:left"><b>${esc(B2.o.n)}</b><small>المستوى ${B2.o.lv}</small></div><canvas id="vav2" width="104" height="104"></canvas></div></div>
  <div class="vg"><div class="gr">${pad(mine,0)}</div><div class="vs">VS</div><div class="gr">${pad(foe,1)}</div></div>
  <div class="vb"><button id="vagain">⚔️ هجوم مجدداً <small>10 🛢️</small></button><button id="vok">موافق</button></div></div>`;
@@ -2336,9 +2336,9 @@ batUI=(function(prev){return function(){prev();const p=$('bat');if(!S.bat&&btab=
 $('bat').onclick=(function(prev){return function(e){if(e.target.closest('[data-mk]')){e.stopPropagation();return createModal()}return prev(e)}})($('bat').onclick);
 /* ===== v24: الإعدادات واللغة، بيت المواطن، نشر تلقائي، بيع الأسلحة للزملاء، معلومات الكتيبة ===== */
 /* --- مكافأة نفط عند النصر بدلاً من التجدد التلقائي --- */
-endB2=(function(prev){return function(w){const sp=B2&&!B2.war&&!B2.train;prev(w);if(w&&sp&&!(B2&&B2.draw)){S.e=(S.e||0)+5;save();hud()}}})(endB2);
+endB2=(function(prev){return function(w){const sp=B2&&!B2.war&&!B2.train&&B2.mode=='air';prev(w);if(w&&sp&&!(B2&&B2.draw)){S.e=(S.e||0)+5;save();hud()}}})(endB2);
 /* --- بيت المواطن: 5,000 ذهب كل 3 ساعات --- */
-DEF.house={n:'بيت مواطن',e:'🏠',c:20000,w:1,d:1,m:0,t:0,lv:2,max:6};THH.house=44;BT_H.house=2;const HPER=3*3600000;
+DEF.house={n:'بيت مواطن',e:'🏠',c:20000,w:1,d:1,m:0,t:0,lv:2,max:6};THH.house=44;BT_H.house=2;const HPER=24*3600000;
 function drawHouse(b,t){const[k,x,y]=b;shadow(x,y,1,1,22);poly([P(x+.02,y+.02),P(x+.98,y+.02),P(x+.98,y+.98),P(x+.02,y+.98)],'#7fb85a');
  box(x+.18,y+.22,.62,.6,16,0,'#e9dcc2');win(x+.18,y+.22,.62,.6,16,0,2,1,x+y+3);
  const a=P(x+.18,y+.22,16),b2=P(x+.8,y+.22,16),c=P(x+.8,y+.82,16),d=P(x+.18,y+.82,16),r1=P(x+.18,y+.52,28),r2=P(x+.8,y+.52,28);
@@ -2347,16 +2347,16 @@ function drawHouse(b,t){const[k,x,y]=b;shadow(x,y,1,1,22);poly([P(x+.02,y+.02),P
  ctx.globalAlpha=.4;ctx.fillStyle='#ddd';ctx.beginPath();ctx.arc(ch[0]+Math.sin(t/600)*2,ch[1]-14-(t/40)%10,3,0,7);ctx.fill();ctx.globalAlpha=1;
  ctx.strokeStyle='#f4efe4';ctx.lineWidth=1.2;for(let i=0;i<=4;i++){const p=P(x+.05+i*.22,y+.97,0);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0],p[1]-5);ctx.stroke()}}
 setInterval(()=>{if(VISIT)return;const now=Date.now();S.b.forEach(b=>{if(b[0]!='house'||isC(b))return;if(!b[3]||b[3]>now+HPER)b[3]=now;if((b[4]||0)>=1){b[3]=now;return}const n=Math.floor((now-b[3])/HPER);if(n>=1){b[4]=1;b[3]=now;toast('🏠 ذهب بيت المواطن جاهز للجمع');save()}});
- if(selB&&selB[0]=='house'&&!isC(selB))$('bi').textContent='+5,000 ذهب كل 3 ساعات · التالي '+fmtT(HPER-(now-(selB[3]||now)))},1000);
+ if(selB&&selB[0]=='house'&&!isC(selB))$('bi').textContent='+25,000 ذهب كل 24 ساعة · التالي '+fmtT(HPER-(now-(selB[3]||now)))},1000);
 jet=(function(prev){return function(t){prev(t);if(VISIT)return;const m=main;S.b.forEach(b=>{if(b[0]!='house'||!(b[4]>0))return;const p=P(b[1]+.5,b[2]+.5,56),x=p[0],y=p[1]+Math.sin(t/260+b[1])*3,r=17;
-  m.fillStyle='#fff';m.beginPath();m.arc(x,y,r,0,7);m.fill();m.strokeStyle='#3fae2a';m.lineWidth=3;m.stroke();coinIcon(m,x,y,10);const lab='+'+fmt(b[4]*5000);m.font='bold 12px Tahoma';const w=m.measureText(lab).width+10;m.fillStyle='#3fae2a';rrp(m,x+r-8,y-r-6,w,17,8);m.fill();m.fillStyle='#fff';m.textAlign='center';m.textBaseline='middle';m.fillText(lab,x+r-8+w/2,y-r+3);BUB.push({x,y,r:r+8,b})})}})(jet);
-collect=(function(prev){return function(b){if(b[0]!='house')return prev(b);const n=b[4]||0;if(!n)return false;const D=DEF.house,p=P(b[1]+.5,b[2]+.5,90),t0=performance.now();S.m+=n*5000;b[4]=0;addXP(20*n);S.st.col++;
- FLT.push({x:p[0],y:p[1],t0,txt:'+'+fmt(n*5000)+' ذهب',col:'#ffe27a'},{x:p[0],y:p[1]+20,t0:t0+150,txt:'+'+20*n+' XP ⭐',col:'#7ee787'});save();hud();Au();if(AC&&!mute)cashSnd();return true}})(collect);
+  m.fillStyle='#fff';m.beginPath();m.arc(x,y,r,0,7);m.fill();m.strokeStyle='#3fae2a';m.lineWidth=3;m.stroke();coinIcon(m,x,y,10);const lab='+'+fmt(b[4]*25000);m.font='bold 12px Tahoma';const w=m.measureText(lab).width+10;m.fillStyle='#3fae2a';rrp(m,x+r-8,y-r-6,w,17,8);m.fill();m.fillStyle='#fff';m.textAlign='center';m.textBaseline='middle';m.fillText(lab,x+r-8+w/2,y-r+3);BUB.push({x,y,r:r+8,b})})}})(jet);
+collect=(function(prev){return function(b){if(b[0]!='house')return prev(b);const n=b[4]||0;if(!n)return false;const D=DEF.house,p=P(b[1]+.5,b[2]+.5,90),t0=performance.now();S.m+=n*25000;b[4]=0;addXP(20*n);S.st.col++;
+ FLT.push({x:p[0],y:p[1],t0,txt:'+'+fmt(n*25000)+' ذهب',col:'#ffe27a'},{x:p[0],y:p[1]+20,t0:t0+150,txt:'+'+20*n+' XP ⭐',col:'#7ee787'});save();hud();Au();if(AC&&!mute)cashSnd();return true}})(collect);
 /* --- نشر تلقائي لأفضل القوات --- */
 $('bctl').insertAdjacentHTML('afterbegin','<button id="bauto">⚡ نشر تلقائي</button>');
 $('bauto').onclick=()=>{if(!B2||B2.phase!='deploy')return;const free=SLOTS.filter(s=>!B2.u.some(u=>!u.s&&Math.floor(UX(u))==s[0]&&Math.floor(UY(u))==s[1]));if(!free.length)return toast('كل الخانات ممتلئة');
  const pool=[];Object.entries(B2.avail).forEach(([k,n])=>{for(let i=0;i<n;i++)pool.push(k)});pool.sort((a,b)=>upw(UN.find(u=>u.k==b))-upw(UN.find(u=>u.k==a)));if(!pool.length)return toast('لا توجد وحدات متاحة');
- free.forEach((s,i)=>{const k=pool[i];if(!k)return;setTimeout(()=>{if(!B2||B2.phase!='deploy')return;const u=mkU(k,0,s[0]+.5,s[1]+.5);enterU(u);B2.u.push(u);B2.avail[k]--;buildUB();snd('click')},i*140)});toast('⚡ تم نشر أقوى القوات تلقائياً')};
+ free.forEach((s,i)=>{const k=pool[i];if(!k)return;setTimeout(()=>{if(!B2||B2.phase!='deploy')return;if(B2.u.filter(u=>!u.s).length>=SLOTS.length||B2.u.some(u=>!u.s&&Math.floor(UX(u))==s[0]&&Math.floor(UY(u))==s[1])||!(B2.avail[k]>0))return;const u=mkU(k,0,s[0]+.5,s[1]+.5);enterU(u);B2.u.push(u);B2.avail[k]--;buildUB();snd('click')},i*140)});toast('⚡ تم نشر أقوى القوات تلقائياً')};
 /* --- رقم القوة بلون مميز --- */
 powBanners=function(c){[0,1].forEach(s=>{const us=B2.u.filter(u=>!!u.s==!!s&&u.hp>0);if(!us.length)return;let sx=0,my=1e9;us.forEach(u=>{const p=bP(u.gx,u.gy,u.c=='air'?30:0);sx+=p[0];my=Math.min(my,p[1])});
  const x=sx/us.length,y=my-92,n=String(sideP(s));c.font='bold 13px Tahoma';const lw=c.measureText('قوة').width;c.font='900 21px Tahoma';const nw=c.measureText(n).width,w=nw+lw+52;
@@ -3716,7 +3716,7 @@ collect=(function(prev){return function(b){if(b[0]!='silo')return prev(b);const 
 /* زر التسريع في لوحة المبنى */
 $('binfo').insertAdjacentHTML('beforeend','<button id="bspd" style="display:none"></button>');
 document.head.insertAdjacentHTML('beforeend',`<style>#bspd{padding:7px 10px;border-radius:8px;border:2px solid #fff0b0;background:linear-gradient(#ffd866,#c98a12);color:#2a1700;font-weight:900;font-family:inherit;font-size:12px;white-space:nowrap;box-shadow:0 2px 0 #6a4200}</style>`);
-const PRODB={restaurant:{cap:12,per:600000,txt:'ذهب المطعم'},oil:{cap:24,per:3600000,txt:'نفط البئر'},house:{cap:4,per:typeof HPER!='undefined'?HPER:10800000,txt:'ذهب البيت'}};
+const PRODB={restaurant:{cap:12,per:10800000,txt:'ذهب المطعم'},oil:{cap:24,per:10800000,txt:'نفط البئر'},house:{cap:4,per:typeof HPER!='undefined'?HPER:10800000,txt:'ذهب البيت'}};
 function bspdInfo(b){if(!b||VISIT)return null;if(isC(b))return null;const k=b[0];
  if(PRODB[k])return {t:'⚡ تسريع ('+SPD_B+' ⭐)',c:SPD_B,go:()=>{const P0=PRODB[k];if((b[4]||0)>=P0.cap)return toast('المخزون ممتلئ — اجمعه أولاً'),0;b[4]=(b[4]||0)+1;b[3]=Date.now();toast('⚡ '+P0.txt+' جاهز للجمع');return 1}};
  const c=BC[k];if(c){const idx=S.tq.map((x,i)=>i).filter(i=>{const u=UN.find(v=>v.k==S.tq[i].k);return u&&u.c==c});if(!idx.length)return null;const cost=idx.reduce((s,i)=>s+spdC(S.tq[i].left),0);return {t:'⚡ تسريع التدريب ('+cost+' ⭐)',c:0,go:()=>{spdTrain(idx);return 2}}}
@@ -7314,6 +7314,41 @@ document.head.insertAdjacentHTML('beforeend','<style>#msn .oi2{color:#ffb070;fon
    $('bklist').onclick=()=>{const sh=sheet('<b>⛔ المحظورون</b>'+(S.blk.length?'<small>اضغط لإلغاء الحظر عن الجميع</small><button class="rp">إلغاء حظر الجميع</button>':'<small>لا يوجد لاعبون محظورون</small>'));const b=sh.querySelector('.rp');if(b)b.onclick=()=>{S.blk=[];save();sh.remove();toast('✅ تم إلغاء الحظر');$('bklist').textContent='⛔ اللاعبون المحظورون (0)'}}}},500);
  /* رابط ويب لحذف الحساب: ?delete=1 */
  if(/[?&]delete=1/.test(location.search))setTimeout(delAcc,3500);
+})();
+;/* ===== v310: أسعار، إخفاء الخصم 27 ساعة، إصلاح مؤقت الإنتاج بعد التسريع، التسريع لا يُهدر ===== */
+(function(){
+ if(DEF.house)DEF.house.c=50000;if(DEF.oil)DEF.oil.c=40000;if(DEF.restaurant)DEF.restaurant.c=40000;
+ setInterval(()=>{if(VISIT)return;const now=Date.now();S.b.forEach(b=>{if(['restaurant','oil','house','mall'].includes(b[0])&&!isC(b)&&b[3]>now)b[3]=now})},400);
+ const bs0=bspdInfo;bspdInfo=function(b){if(b&&PRODB[b[0]]&&(b[4]||0)>=1)return null;return bs0.apply(this,arguments)};
+ const H27=27*3600000;S.hitL=S.hitL||{};const now0=Date.now();Object.keys(S.hitL).forEach(k=>{if(now0-S.hitL[k]>=H27)delete S.hitL[k]});
+ const hk=o=>o.real?'r:'+o.real:'n:'+o.n,hid=k=>S.hitL[k]&&Date.now()-S.hitL[k]<H27;window._oppHid=hid;
+ const n0=newOpp;newOpp=function(o){for(let i=0;i<20;i++){n0.apply(this,arguments);if(!hid('n:'+o.n))return}};
+ const a0=applyReal;applyReal=function(){try{ONL.real=(ONL.real||[]).filter(r=>!hid('r:'+r.real))}catch(e){}return a0.apply(this,arguments)};
+ endB2=(function(prev){return function(w){const o=B2&&B2.o,norm=B2&&!B2.war&&!B2.train&&B2.camp==null&&B2.cq==null&&!B2.replay&&o&&OP2.includes(o);let wasR=0;
+  if(norm){S.hitL[hk(o)]=Date.now();wasR=!!o.real;try{ONL.real=(ONL.real||[]).filter(r=>!hid('r:'+r.real))}catch(e){}}
+  const r=prev.apply(this,arguments);
+  if(norm){if(wasR){delete o.real;const i=OP2.indexOf(o);if(hid('n:'+o.n)||o.real==null)newOpp(o);if(i>=0)S.opx[i]={n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air}}save()}
+  return r}})(endB2);
+})();
+;/* ===== v311: سعر الجنود +10%، حد 6 وحدات في المعركة، زر النشر التلقائي مرة وحدة ===== */
+(function(){
+ UN.forEach(u=>{if(u.c=='inf'&&!u.bm)u.g=Math.round(u.g*1.1)});
+ const ab=$('bauto').onclick;$('bauto').onclick=function(){if(B2&&B2._autoT&&performance.now()-B2._autoT<1500)return;if(B2)B2._autoT=performance.now();return ab.apply(this,arguments)};
+ const bo=bc.onclick;bc.onclick=function(e){if(B2&&B2.phase=='deploy'&&!B2.war&&B2.u.filter(u=>!u.s).length>=SLOTS.length)return toast('الحد الأقصى '+SLOTS.length+' وحدات');return bo.apply(this,arguments)};
+})();
+;/* ===== v312: توزيع الخصوم 55% أقوى، 30% نفس القوة، 15% أضعف — بقوة أقوى 6 وحدات ===== */
+(function(){
+ const six=(T,air,lv)=>{let pool=UN.filter(u=>!u.bm&&(air?u.c=='air':u.c!='air')&&u.lv<=lv+12);if(pool.length<3||6*Math.max(...pool.map(upw))<T*.97)pool=UN.filter(u=>!u.bm&&(air?u.c=='air':u.c!='air'));
+  pool=pool.map(u=>[u.k,upw(u)]).sort((a,b)=>a[1]-b[1]);const o={};let left=T;
+  for(let i=6;i>0;i--){const per=left/i;let best=pool[0];pool.forEach(q=>{if(Math.abs(q[1]-per)<Math.abs(best[1]-per))best=q});o[best[0]]=(o[best[0]]||0)+1;left-=best[1]}return o};
+ const pick=()=>{const r=Math.random();return r<.55?['s',1.1+Math.random()*.3]:r<.85?['e',.97+Math.random()*.06]:['w',.6+Math.random()*.25]};
+ const gen=o=>{const L=lvl(),gp=Math.max(300,gP()),ap=Math.max(300,aP()),[t,f]=pick();delete o.real;
+  if(t=='w'&&Math.random()<.5){Object.assign(o,{n:OPN[Math.floor(Math.random()*OPN.length)]+' '+NPCN[Math.floor(Math.random()*NPCN.length)],cl:OPC[Math.floor(Math.random()*OPC.length)],s:Math.floor(Math.random()*8),ground:{van:4},air:{hel:2},lv:Math.max(2,Math.min(12,L)),bot:1});return}
+  const lv=Math.max(2,Math.min(55,L+(t=='s'?1+Math.floor(Math.random()*4):t=='w'?-1-Math.floor(Math.random()*3):Math.floor(Math.random()*3)-1)));
+  Object.assign(o,{n:OPN[Math.floor(Math.random()*OPN.length)]+' '+NPCN[Math.floor(Math.random()*NPCN.length)],lv,cl:OPC[Math.floor(Math.random()*OPC.length)],s:Math.floor(Math.random()*8),bot:0,ground:six(gp*f,false,lv),air:six(ap*f,true,lv)})};
+ newOpp=function(o){for(let i=0;i<20;i++){gen(o);if(!(window._oppHid&&_oppHid('n:'+o.n)))return}};
+ oppFair=function(){};
+ try{if(!S.dist312){S.dist312=1;S.opx=S.opx||{};OP2.forEach((o,i)=>{if(o.real)return;newOpp(o);S.opx[i]={n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air}});save()}}catch(e){}
 })();
 ;hud();checkQ();requestAnimationFrame(frame);
 
