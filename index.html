@@ -889,8 +889,8 @@ function drawRest(b,t){const[k,x,y]=b;shadow(x,y,2,2,26);box(x,y,2,2,15,0,'#ecdc
  [[.5,2.5],[1.5,2.55]].forEach(([a,d])=>{const p=P(x+a,y+d);ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(p[0],p[1],8,3.500,0,0,7);ctx.fill();ctx.strokeStyle='#555';ctx.lineWidth=1.500;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0],p[1]-18);ctx.stroke();poly([[p[0]-11,p[1]-12],[p[0],p[1]-22],[p[0]+11,p[1]-12]],'#d9382c','#0004')})}
 function deco(b){const[k,x,y]=b;if(k=='barracks'){spr('vol',x+.3,y+1.28,30);spr('mar',x+.75,y+1.32,30);spr('hvy',x+1.2,y+1.28,30)}else if(k=='tankfac')spr('tnk',x+1.5,y+2.35,62);
  else if(k=='restaurant'){const left=Math.max(0,600000-(Date.now()-(b[3]||Date.now()))),p=P(x+1,y+1,64);ctx.fillStyle='#000b';ctx.fillRect(p[0]-22,p[1]-12,44,16);ctx.fillStyle='#ffd24d';ctx.font='bold 11px Tahoma';ctx.textAlign='center';ctx.fillText(Math.floor(left/60000)+':'+String(Math.floor(left%60000/1000)).padStart(2,'0'),p[0],p[1])}}
-setInterval(()=>{if(VISIT)return;const now=Date.now();S.b.forEach(b=>{if(b[0]!='restaurant')return;if(!b[3])b[3]=now;const raw=(now-b[3])/10800000;if(raw>=1){if((b[4]||0)>=1){b[3]=now;return}b[4]=1;b[3]=now;toast('🍽️ ذهب المطعم جاهز للجمع');save()}});
- if(selB&&selB[0]=='restaurant'){const left=Math.max(0,10800000-(now-(selB[3]||now)));$('bi').textContent='+10000 كل 3 ساعات · التالي '+fmtT(left)}},1000);
+setInterval(()=>{if(VISIT)return;const now=Date.now();S.b.forEach(b=>{if(b[0]!='restaurant')return;if(!b[3])b[3]=now;const raw=(now-b[3])/3600000;if(raw>=1){if((b[4]||0)>=1){b[3]=now;return}b[4]=1;b[3]=now;toast('🍽️ ذهب المطعم جاهز للجمع');save()}});
+ if(selB&&selB[0]=='restaurant'){const left=Math.max(0,3600000-(now-(selB[3]||now)));$('bi').textContent='+10000 كل ساعة · التالي '+fmtT(left)}},1000);
 /* أصوات حربية وموسيقى هادئة */
 function warClick(){const n=performance.now();if(lastS.wc&&n-lastS.wc<90)return;lastS.wc=n;Au();noise(.04,.32,2600);tone(120,.08,'square',.075,60)}
 const snd0=snd;snd=function(k){if(k=='click')return warClick();snd0(k)};
@@ -1165,7 +1165,7 @@ function clockIcon(m,x,y,t,num,label){const r=13,txt=num!=null?'×'+num:label;m.
  m.fillStyle='#ffd24d';m.textAlign='left';m.textBaseline='middle';m.fillText(txt,2*r+9,cy+1);m.restore()}
 function clockOverlay(t){if(VISIT)return;const m=main,info=trainInfo(),now=Date.now();
  S.b.forEach(b=>{const k=b[0],D=DEF[k];let num=null,label=null;
-  if(info.has(b))num=info.get(b);else if((k=='restaurant'||k=='oil')&&!((b[4]||0)>=1)){label=fmtT((k=='oil'?3600000:10800000)-(now-(b[3]||now)))}else return;
+  if(info.has(b))num=info.get(b);else if((k=='restaurant'||k=='oil')&&!((b[4]||0)>=1)){label=fmtT((3600000)-(now-(b[3]||now)))}else return;
   const z={barracks:52,tankfac:64,airfac:78,restaurant:46,oil:50}[k]||60,p=P(b[1]+D.w/2,b[2]+D.d/2,z);clockIcon(m,p[0],p[1]-8+Math.sin(t/350+b[1])*1.6,t,num,label)})}
 const jet0=jet;jet=function(t){jet0(t);try{clockOverlay(t)}catch(e){}};
 /* بئر النفط */
@@ -1185,7 +1185,7 @@ function thumb(k){if(TMB[k])return TMB[k];const D=DEF[k],cn=document.createEleme
  return TMB[k]=cn}
 function menuUI(){const m=$('menu'),L=lvl(),sig=L+'|'+Object.keys(DEF).map(k=>S.b.filter(b=>b[0]==k).length).join(',')+'|'+bestOwned('inf')+bestOwned('arm');if(m._sig==sig)return;m._sig=sig;
  m.innerHTML=Object.keys(DEF).filter(k=>k!='hq').sort((a,b)=>(((DEF[a].lv||0)>L)-((DEF[b].lv||0)>L))||((DEF[a].lv||0)-(DEF[b].lv||0))).map(k=>{const D=DEF[k],n=S.b.filter(b=>b[0]==k).length,lock=D.lv>L,full=n>=D.max;
-  return `<div class="card" data-k="${k}" style="${lock||full?'opacity:.55':''}"><canvas width="260" height="220" data-th="${k}"></canvas>${D.n}<br><span style="display:inline-flex;gap:3px;align-items:center"><i class="ic">${IC.coin}</i>${fmt(D.c)}</span><br><small>${lock?'المستوى '+D.lv+' مطلوب':full?'الحد الأقصى '+D.max:(k=='restaurant'?'+10000 / 3 س':k=='oil'?'+10 نفط / ساعة':k=='house'?'+25,000 ذهب / 24 س':(BC[k]||k=='armory')?'ينتج وحدات':'مبنى دعم')+' ('+n+'/'+D.max+')'}</small></div>`}).join('');
+  return `<div class="card" data-k="${k}" style="${lock||full?'opacity:.55':''}"><canvas width="260" height="220" data-th="${k}"></canvas>${D.n}<br><span style="display:inline-flex;gap:3px;align-items:center"><i class="ic">${IC.coin}</i>${fmt(D.c)}</span><br><small>${lock?'المستوى '+D.lv+' مطلوب':full?'الحد الأقصى '+D.max:(k=='restaurant'?'+10000 / ساعة':k=='oil'?'+10 نفط / ساعة':k=='house'?'+25,000 ذهب / 24 س':(BC[k]||k=='armory')?'ينتج وحدات':'مبنى دعم')+' ('+n+'/'+D.max+')'}</small></div>`}).join('');
  m.querySelectorAll('canvas[data-th]').forEach(c=>{try{c.getContext('2d').drawImage(thumb(c.dataset.th),0,0)}catch(e){}})}
 const jetMenuTick=setInterval(()=>{if($('menu').style.display=='flex')menuUI()},1000);
 /* إنتاج النفط: 10 كل ساعة */
@@ -3299,7 +3299,7 @@ function cqRefresh(){if($('cqv').style.display=='block'&&cqDet!=null)cqOpen(cqDe
 endB2=(function(prev){return function(w){const k=B2&&B2.cq,win=w&&!(B2&&B2.draw),was=k!=null&&S.cq?S.cq.own[k]:null;prev(w);if(k==null||!S.cq||!S.bat||!cqActive())return;const nm=cqNm(k);
  setTimeout(()=>{addChat({n:mateName(),t:win?pick(['عاش يا قائد! 🔥 انعطاف '+nm+' صار لنا','بطل والله 💪 كمل كذا','الله يقويك يا قائد، أنا أدعمك على '+nm,'🚩 أعلام زيادة للكتيبة، ممتاز!']):pick(['ولا يهمك يا قائد، نعيد الهجوم 💪','الحامية في '+nm+' قوية، خلني أساعدك','جهّز '+(CQ_T[k]=='a'?'طائرات':'دبابات')+' أقوى ونرجع لهم','أنا داخل على '+nm+' الحين ⚔️'])})},2500+Math.random()*2500);
  if(!win&&Math.random()<.55)setTimeout(()=>{const r=cqBotAtk(0,k,.55);if(!r)return;addChat({n:mateName(),t:r.ok?'⚔️ هاجمت انعطاف '+nm+' وسيطرت عليه! 🚩 +49':'هاجمت '+nm+' وما قدرت، +9 أعلام 😤'});cqRefresh()},9000+Math.random()*8000);
- if(win&&was>0&&!S.cq.tr[was].sf&&Math.random()<.5){const ai=was,T=S.cq.tr[ai];setTimeout(()=>{pushG({n:'قائد '+T.n,lv:20+Math.floor(Math.random()*30),tag:T.n.slice(0,12),t:pick(['سنستعيد انعطاف '+nm+' قريباً 😤','لا تفرحوا كثير يا ذئاب، راجعين','انعطاف '+nm+' لنا وبنرجعه!'])})},5000);
+ if(win&&was>0&&!S.cq.tr[was].sf&&Math.random()<.5){const ai=was,T=S.cq.tr[ai];setTimeout(()=>{cqChPush({i:ai,n:'قائد '+T.n,t:pick(['سنستعيد انعطاف '+nm+' قريباً 😤','لا تفرحوا كثير يا ذئاب، راجعين','انعطاف '+nm+' لنا وبنرجعه!'])})},5000);
   setTimeout(()=>{if(!cqActive()||S.cq.own[k]!=0)return;const r=cqBotAtk(ai,k,.45);if(!r)return;if(r.ok){toast('⚠️ '+T.n+' شنّت هجوماً مضاداً واستعادت انعطاف '+nm);addChat({n:mateName(),t:'🚨 '+T.n+' استرجعوا '+nm+'! نحتاج هجوم سريع'})}else addChat({n:mateName(),t:'🛡️ صدّينا هجوم '+T.n+' على '+nm+' 💪'});cqRefresh()},60000+Math.random()*90000)}}})(endB2);
 /* 2) طلبات دعم من الزملاء أثناء النزاع */
 setInterval(()=>{if(!S.bat||!S.cq||!cqActive()||Math.random()>.35)return;const c=S.cq,D=c.disp||c.own,tg=CQ_XY.map((_,i)=>i).filter(i=>c.own[i]!=0);if(!tg.length)return;const k=pick(tg),o=c.own[k];
@@ -3716,7 +3716,7 @@ collect=(function(prev){return function(b){if(b[0]!='silo')return prev(b);const 
 /* زر التسريع في لوحة المبنى */
 $('binfo').insertAdjacentHTML('beforeend','<button id="bspd" style="display:none"></button>');
 document.head.insertAdjacentHTML('beforeend',`<style>#bspd{padding:7px 10px;border-radius:8px;border:2px solid #fff0b0;background:linear-gradient(#ffd866,#c98a12);color:#2a1700;font-weight:900;font-family:inherit;font-size:12px;white-space:nowrap;box-shadow:0 2px 0 #6a4200}</style>`);
-const PRODB={restaurant:{cap:12,per:10800000,txt:'ذهب المطعم'},oil:{cap:24,per:3600000,txt:'نفط البئر'},house:{cap:4,per:typeof HPER!='undefined'?HPER:10800000,txt:'ذهب البيت'}};
+const PRODB={restaurant:{cap:12,per:3600000,txt:'ذهب المطعم'},oil:{cap:24,per:3600000,txt:'نفط البئر'},house:{cap:4,per:typeof HPER!='undefined'?HPER:10800000,txt:'ذهب البيت'}};
 function bspdInfo(b){if(!b||VISIT)return null;if(isC(b))return null;const k=b[0];
  if(PRODB[k])return {t:'⚡ تسريع ('+SPD_B+' ⭐)',c:SPD_B,go:()=>{const P0=PRODB[k];if((b[4]||0)>=P0.cap)return toast('المخزون ممتلئ — اجمعه أولاً'),0;b[4]=(b[4]||0)+1;b[3]=Date.now();toast('⚡ '+P0.txt+' جاهز للجمع');return 1}};
  const c=BC[k];if(c){const idx=S.tq.map((x,i)=>i).filter(i=>{const u=UN.find(v=>v.k==S.tq[i].k);return u&&u.c==c});if(!idx.length)return null;const cost=idx.reduce((s,i)=>s+spdC(S.tq[i].left),0);return {t:'⚡ تسريع التدريب ('+cost+' ⭐)',c:0,go:()=>{spdTrain(idx);return 2}}}
@@ -7345,14 +7345,14 @@ document.head.insertAdjacentHTML('beforeend','<style>#msn .oi2{color:#ffb070;fon
  const six=(T,air,lv)=>{let pool=UN.filter(u=>!u.bm&&(air?u.c=='air':u.c!='air')&&u.lv<=lv+12);if(pool.length<3||6*Math.max(...pool.map(upw))<T*.97)pool=UN.filter(u=>!u.bm&&(air?u.c=='air':u.c!='air'));
   pool=pool.map(u=>[u.k,upw(u)]).sort((a,b)=>a[1]-b[1]);const o={};let left=T;
   for(let i=6;i>0;i--){const per=left/i;let best=pool[0];pool.forEach(q=>{if(Math.abs(q[1]-per)<Math.abs(best[1]-per))best=q});o[best[0]]=(o[best[0]]||0)+1;left-=best[1]}return o};
- const pick=()=>{const r=Math.random();return r<.30?['s',1.1+Math.random()*.3]:r<.80?['e',.97+Math.random()*.06]:['w',.6+Math.random()*.25]};
+ const pick=()=>{const r=Math.random();return r<.50?['s',1.06+Math.random()*.14]:r<.80?['e',.95+Math.random()*.1]:['w',.6+Math.random()*.25]};
  const gen=o=>{const L=lvl(),gp=Math.max(300,gP()),ap=Math.max(300,aP()),[t,f]=pick();delete o.real;
   if(t=='w'&&Math.random()<.5){Object.assign(o,{n:OPN[Math.floor(Math.random()*OPN.length)]+' '+NPCN[Math.floor(Math.random()*NPCN.length)],cl:OPC[Math.floor(Math.random()*OPC.length)],s:Math.floor(Math.random()*8),ground:{van:4},air:{hel:2},lv:Math.max(2,Math.min(12,L)),bot:1});return}
   const lv=Math.max(2,Math.min(55,L+(t=='s'?1+Math.floor(Math.random()*4):t=='w'?-1-Math.floor(Math.random()*3):Math.floor(Math.random()*3)-1)));
   Object.assign(o,{n:OPN[Math.floor(Math.random()*OPN.length)]+' '+NPCN[Math.floor(Math.random()*NPCN.length)],lv,cl:OPC[Math.floor(Math.random()*OPC.length)],s:Math.floor(Math.random()*8),bot:0,ground:six(gp*f,false,lv),air:six(ap*f,true,lv)})};
  newOpp=function(o){for(let i=0;i<20;i++){gen(o);if(!(window._oppHid&&_oppHid('n:'+o.n)))return}};
  oppFair=function(){};
- try{if(!S.dist315){S.dist315=1;S.dist312=1;S.opx=S.opx||{};OP2.forEach((o,i)=>{if(o.real)return;newOpp(o);S.opx[i]={n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air}});save()}}catch(e){}
+ try{if(!S.dist316){S.dist316=1;S.dist315=1;S.dist312=1;S.opx=S.opx||{};OP2.forEach((o,i)=>{if(o.real)return;newOpp(o);S.opx[i]={n:o.n,lv:o.lv,cl:o.cl,s:o.s,ground:o.ground,air:o.air}});save()}}catch(e){}
 })();
 ;/* ===== v314: غنيمة كاملة كما في الخريطة، الحملة +20K، تحديث الخريطة بلا حد ===== */
 (function(){
@@ -7369,6 +7369,42 @@ document.head.insertAdjacentHTML('beforeend','<style>#msn .oi2{color:#ffb070;fon
   b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');snd('click');$('pop').style.display='none';
   const ms=$('ms'),sl=ms?ms.scrollLeft:0;mapUI();if(ms)ms.scrollLeft=sl;mrefUI();toast('🔄 خريطة '+NM[S.mapi]+' — خصوم جدد')};
  mrefUI();
+})();
+;/* ===== v317: نزاع يبدأ اليوم 4:35م + كل أعضاء الكتائب يهاجمون ويتفاعلون كلاعبين حقيقيين ===== */
+(function(){
+ const ST=Date.UTC(2026,11,11,13,35);
+ const weekly=t=>{const d=new Date(t),day=d.getUTCDay();let b=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),15)-((day-5+7)%7)*86400000;if(b>t)b-=7*86400000;return b};
+ cqBase=function(t){const now=t||Date.now();CQ_RD=3*3600000;CQ_N=10;const b=weekly(now);if(now>=ST&&b<ST+5*86400000)return ST;return b};
+ const ci0=cqInit;cqInit=function(){const b=cqBase(),nw=!S.cq||S.cq.wk!=b;ci0.apply(this,arguments);if(nw&&S.cq&&Date.now()-b>=CQ_N*CQ_RD){S.cq.paid=1;S.cq.ls=b+CQ_N*CQ_RD;save()}};
+ setInterval(()=>{const n=Date.now();if(n<ST){const e=$('cqt');if(e){e.textContent=fmtT(ST-n);const p=e.parentNode;if(p&&p.firstChild&&p.firstChild.nodeType==3&&p.firstChild.textContent.indexOf('اليوم')<0)p.firstChild.textContent='🔒 النزاع يبدأ اليوم 4:35 مساءً · 10 جولات × 3 ساعات · يبدأ بعد '}}},400);
+ const memN=(t,ai)=>t.me?Math.max(3,Math.min(20,(S.bat&&S.bat.m||8)-1)):t.sf?8:12+Math.floor(rnd(t.n.length*3+ai)*9);
+ const memA=(t,j)=>.25+rnd(t.n.length*11+j*5.3)*1.1;
+ const mName=(t,j)=>t.me?memb(S.bat,j+1).n:memb({n:t.n},j).n;
+ let talkT=0;const say=(n,tx)=>{if(Date.now()-talkT<40000)return;talkT=Date.now();cqChPush({i:0,n,t:tx})};
+ const P=a=>a[Math.floor(Math.random()*a.length)];
+ cqSim=function(){cqInit();try{cqSFfix()}catch(e){}const c=cqH(),b=c.wk,end=b+CQ_N*CQ_RD,now=Math.min(Date.now(),end),TK=60000;let n=0;
+  c.mf=c.mf||c.tr.map(()=>({}));c.tr.forEach((_,i)=>{c.mf[i]=c.mf[i]||{}});
+  if(c.ls<b)c.ls=b;
+  while(c.ls+TK<=now&&n<4000){c.ls+=TK;n++;const rd=Math.floor((c.ls-b)/CQ_RD)+1,live=Date.now()-c.ls<3*60000;
+   if(rd!=c.rd){cqPay(c);c.disp=c.own.slice();c.rd=rd;c.tr.forEach(t=>t.rg=0)}
+   const rk=cqRank(),lead=rk[0]&&rk[0].i;
+   c.tr.forEach((T,ai)=>{const M=memN(T,ai),act=T.sf?.3:T.me?.65:.7,rate=M*CQ_AT/(CQ_RD/TK)*act*(.6+Math.random()*.8);let k=Math.floor(rate)+(Math.random()<rate%1?1:0);
+    while(k-->0){let tw=0;const W=[];for(let j=0;j<M;j++){const w=memA(T,j);W.push(w);tw+=w}let r=Math.random()*tw,j=0;while(j<M-1&&r>W[j]){r-=W[j];j++}
+     const tg=CQ_XY.map((_,i)=>i).filter(i=>c.own[i]!=ai);if(!tg.length)break;
+     const tw2=tg.map(i=>CQ_PT[i]*(c.own[i]<0?1.3:1)*(c.own[i]==lead?1.5:1)*(c.own[i]==0&&!T.me?1.1:1));let r2=Math.random()*tw2.reduce((a,x)=>a+x,0),q=0;while(q<tg.length-1&&r2>tw2[q]){r2-=tw2[q];q++}
+     const s=tg[q],prev=c.own[s],nm=cqNm(s),g=c.gm[s]||.8,p=T.sf?.2:Math.max(.15,Math.min(.55,.62-.3*g));
+     if(Math.random()<p){c.own[s]=ai;c.gm[s]=T.sf?.35+Math.random()*.2:.6+Math.random()*.6;T.f+=CQ_FL;T.rg+=CQ_FL;cqRec(s,ai,rd);c.mf[ai][j]=(c.mf[ai][j]||0)+CQ_FL;if(live&&Math.random()<.5)cqChPush({sys:1,t:'🚩 '+T.n+' سيطرت على انعطاف '+cqNm(s)+(prev>=0&&prev!=ai?' من '+c.tr[prev].n:'')});
+      if(live&&S.bat&&c.tr[0].me){const who=mName(T,j);
+       if(T.me)say(who,P(['🚩 سيطرت على انعطاف '+nm+' +49',(prev>0?'أخذنا '+nm+' من '+c.tr[prev].n+' 💪':'انعطاف '+nm+' صار لنا 🔥'),'هجوم ناجح على '+nm+'، كمّلوا يا شباب ⚔️']));
+       else if(prev==0){toast('⚠️ '+T.n+' استولت على انعطاف '+nm);say(mateName(),P(['🚨 '+T.n+' أخذوا '+nm+'! مين يرجعه؟','خسرنا '+nm+'، نحتاج '+(CQ_T[s]=='a'?'طائرات':'دبابات')+' قوية','استرجعوا '+nm+' بسرعة ⚔️']));if(!T.sf&&Math.random()<.35)cqChPush({i:ai,n:who,t:P(['انعطاف '+nm+' لنا الحين 🚩','دفاعكم ضعيف يا '+c.tr[0].n+' 😏','ما راح تصمدون في '+nm])})}
+       else if(!T.sf&&Math.random()<.06)cqChPush({i:ai,n:who,t:P(['انعطاف '+nm+' لنا 🚩','الجولة هذي لـ '+T.n+' 🔥','جاييكم يا '+(prev>=0?c.tr[prev].n:'الجميع')+' 😤'])})}}
+     else{T.f+=CQ_LF;T.rg+=CQ_LF;const h=c.h[s][rd]=c.h[s][rd]||{};h[ai]=(h[ai]||0)+CQ_LF;c.mf[ai][j]=(c.mf[ai][j]||0)+CQ_LF;
+      if(live&&S.bat&&c.tr[0].me){if(T.me&&Math.random()<.3)say(mName(T,j),P(['هاجمت '+nm+' وخسرت 😤 +9 أعلام','الحامية في '+nm+' قوية، أحتاج دعم']));else if(prev==0&&Math.random()<.4)say(mateName(),P(['🛡️ صدّينا هجوم '+T.n+' على '+nm+' 💪','الحامية في '+nm+' صمدت 🔥']))}}}})}
+  if(Date.now()>=end&&!c.paid)cqReward();if(n)save();return n};
+ cqLive=function(){};
+ cqTop=function(i){const c=S.cq,t=c.tr[i],M=[],mf=(c.mf&&c.mf[i])||{},N=memN(t,i);
+  for(let j=0;j<N;j++){const f=mf[j]||0;if(f>0){const m=t.me?memb(S.bat,j+1):memb({n:t.n},j);M.push({n:m.n,lv:m.lv,f})}}
+  if(t.me)M.push({n:S.name||'القائد',lv:lvl(),f:c.my||0,me:1});return M.filter(m=>m.f>0).sort((a,b)=>b.f-a.f).slice(0,3)};
 })();
 ;hud();checkQ();requestAnimationFrame(frame);
 
