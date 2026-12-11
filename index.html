@@ -7499,6 +7499,187 @@ document.head.insertAdjacentHTML('beforeend','<style>#msn .oi2{color:#ffb070;fon
  setInterval(()=>{const n=Date.now();if(n<ST){const e=$('cqt');if(e){e.textContent=fmtT(ST-n);const p=e.parentNode;if(p&&p.firstChild&&p.firstChild.nodeType==3)p.firstChild.textContent='🔒 نزاع جديد يبدأ اليوم 5:25 مساءً · 10 جولات × 3 ساعات · يبدأ بعد '}}},300);
  try{if(window.cqForce)cqForce();cqSim()}catch(e){}
 })();
+;/* ===== v323: معارك النزاع لا تعطي ذهب ولا نجوم ولا نفط ===== */
+endB2=(function(prev){return function(w){const cq=B2&&B2.cq!=null,m0=S.m,d0=S.md||0,e0=S.e||0;const r=prev.apply(this,arguments);
+ if(cq){try{const got=Math.round(S.m-m0);if(S.m>m0)S.m=m0;if((S.md||0)>d0)S.md=d0;if((S.e||0)>e0)S.e=e0;save();hud();
+  const br=$('br');if(br&&got>0){const f0=fmt(got);br.querySelectorAll('b,span,div').forEach(el=>{if(el.children.length==0&&el.textContent.trim()==f0)el.textContent='0'})}}catch(e){}}
+ return r}})(endB2);
+;/* ===== v323: معارك النزاع بدون ذهب/نفط/نجوم — تظهر الأعلام فقط ===== */
+(function(){
+ document.head.insertAdjacentHTML('beforeend','<style>#br .vm.cqfl{text-align:center}#br .vm.cqfl .cqflb{display:inline-flex;align-items:center;gap:8px;font-size:22px;font-weight:900;color:#ffe27a;text-shadow:0 2px 3px #000;padding:6px 18px;border-radius:12px;background:#0007;border:1px solid #ffffff33}</style>');
+ endB2=(function(prev){return function(w){const k=B2&&B2.cq;if(k==null)return prev.apply(this,arguments);const m0=S.m,e0=S.e,d0=S.md,n0=(S.cq&&S.cq.ev||[]).length;
+  const r=prev.apply(this,arguments);
+  try{window.__ok=1;S.m=m0;S.e=e0;S.md=d0;setTimeout(()=>window.__ok=0,800);save();hud();
+   const ev=S.cq&&S.cq.ev||[],fl=ev.length>n0?ev[ev.length-1].fl:0;
+   const fix=()=>{const v=$('br')&&$('br').querySelector('.vm');if(v){v.classList.add('cqfl');v.innerHTML='<div class="cqflb">🚩 الأعلام: +'+fl+'</div>'}};fix();setTimeout(fix,60);setTimeout(fix,400)}catch(e){console.warn(e)}
+  return r}})(endB2);
+})();
+;/* ===== v324: 12 كتيبة ثابتة (15 بوت + لاعبون حقيقيون) + نزاع مشترك: مجموعتان × 6 كتائب + القوات الخاصة ===== */
+(function(){
+ /* --- الكتائب الـ12 --- */
+ [['نسور الرافدين',11200],['سيوف الشام',6400],['حماة النيل',12900],['فهود المغرب',4700]].forEach(([n,p],i)=>{if(!BT.some(b=>b.n==n))BT.push({n,m:15,p,e:(8+i)%EMB.length,w:0,l:0})});
+ BT.forEach((b,i)=>{b.m=15;if(b.e==null)b.e=i%EMB.length;if(b.w==null)b.w=0;if(b.l==null)b.l=0});
+ const NAMES=BT.map(b=>b.n);
+ if(S.bat&&!NAMES.includes(S.bat.n)&&!S.bat.on){const old=S.bat.n;S.bat=null;S.war=null;save();setTimeout(()=>toast('🛡️ تم تحديث الكتائب — اختر كتيبتك من الـ12 كتيبة'),2500)}
+ if(S.bat){S.bat.m=15;S.bat.out=S.bat.out||[]}
+ document.head.insertAdjacentHTML('beforeend','<style>.rlm{margin:8px;padding:8px 10px;border-radius:10px;background:#0f2a1a;border:1px solid #3fae2a}.rlm b{color:#7ee787}.rlm div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #ffffff14;font-size:13px}</style>');
+ /* لاعبون حقيقيون في الكتيبة */
+ let RL={n:'',t:0,a:[]};window._setRL=(n,a)=>{RL={n,t:Date.now(),a}};
+ async function realMem(){try{if(!S.bat||!onl()||window._batDocOn)return;if(RL.n==S.bat.n&&Date.now()-RL.t<60000)return;RL={n:S.bat.n,t:Date.now(),a:RL.n==S.bat.n?RL.a:[]};
+  const q=await CLOUD.db.collection('pub').where('bat','==',S.bat.n).limit(50).get();const a=[];q.forEach(d=>{const x=d.data();if(x&&x.n)a.push({n:clean(x.n,14),lv:x.lv|0,pw:x.pw|0,me:d.id===CLOUD.user.uid})});RL.a=a;if($('bat').style.display=='block'&&btab=='mem')batUI()}catch(e){console.warn('realMem',e)}}
+ batUI=(function(prev){return function(){prev();try{if(!S.bat||btab!='mem')return;realMem();const P=$('bat'),t=P.querySelector('.bhd')||P.querySelector('.tabs');if(!t||P.querySelector('.rlm'))return;
+  const a=RL.n==S.bat.n?RL.a:[];t.insertAdjacentHTML('afterend','<div class="rlm"><b>👤 لاعبون حقيقيون في الكتيبة ('+Math.max(1,a.length)+')</b>'+(a.length?a.map(m=>'<div><span>'+esc(m.n)+(m.me?' (أنت)':'')+'</span><small>Lv '+m.lv+' · ⚡ '+fmt(m.pw)+'</small></div>').join(''):'<div><span>'+esc(S.name||'أنت')+' (أنت)</span></div>')+'<small style="color:#9cc">+ 15 جندي في الكتيبة</small></div>')}catch(e){}}})(batUI);
+ setTimeout(()=>{try{pubUp(true)}catch(e){}},4000);
+
+ /* --- النزاع المشترك --- */
+ const H=str=>{let h=2166136261;for(const ch of String(str)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+ const RNG=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const groups=wk=>{const ex=(window._onBats||[]).filter(b=>b.c&&b.c<wk&&!NAMES.includes(b.n)).map(b=>b.n),L=NAMES.slice(0,12).concat(ex).sort((a,b)=>H(a+'|g|'+wk)-H(b+'|g|'+wk));let i=1;while(L.length%6)L.push('كتيبة الاحتياط '+(i++));const G=[];for(let j=0;j<L.length;j+=6)G.push(L.slice(j,j+6));return G};
+ const myGroup=wk=>{const G=groups(wk);if(!S.bat)return G[0];return G.find(g=>g.includes(S.bat.n))||G[0]};
+ window.cqGroup=()=>myGroup(cqBase());
+ cqTribes=function(){const G=myGroup(cqBase()),mine=S.bat?S.bat.n:null,ord=mine?[mine].concat(G.filter(n=>n!=mine)):G;
+  return ord.map(n=>{const b=BT.find(x=>x.n==n)||{e:0};return {n,e:b.e,me:n==mine?1:0,f:0,rg:0,p:0}}).concat([Object.assign({},CQ_SF,{f:0,rg:0,p:0})])};
+ const myId=()=>(window.CLOUD&&CLOUD.user&&CLOUD.user.uid)||'me';
+ const MEM=15,memA=(n,j)=>.25+rnd(n.length*11+j*5.3)*1.1,bName=(n,j)=>memb({n},j).n;
+ const P=(a)=>a[Math.floor(Math.random()*a.length)];
+ let talkT=0;const say=(n,tx)=>{if(Date.now()-talkT<40000)return;talkT=Date.now();cqChPush({i:0,n,t:tx})};const SAID=new Set();
+ function recompute(c){const b=c.wk,end=b+CQ_N*CQ_RD,now=Math.min(Date.now(),end),TK=60000,G=myGroup(b),N=G.length+1,SF=G.length,rng=RNG(H('cq|'+b+'|'+G.join(',')));
+  const mine=S.bat?G.indexOf(S.bat.n):-1;
+  const own=CQ_XY.map(()=>-1),gm=CQ_XY.map(()=>.45+rng()*.3),hh=CQ_XY.map(()=>({})),oh=CQ_XY.map(()=>({})),f=Array(N).fill(0),rg=Array(N).fill(0),pp=Array(N).fill(0),mf=Array.from({length:N},()=>({})),rp=Array.from({length:N},()=>({}));let my=0,disp=null;
+  const rec=(k,ai,r,am)=>{const o=hh[k][r]=hh[k][r]||{};o[ai]=(o[ai]||0)+am;oh[k][r]=ai};
+  const lose=(k,ai,r,am)=>{const o=hh[k][r]=hh[k][r]||{};o[ai]=(o[ai]||0)+am};
+  const pay=()=>own.forEach((o,k)=>{if(o>=0)pp[o]+=CQ_PT[k]});
+  const lead=()=>{let bi=0,bv=-1;for(let i=0;i<N;i++){const v=pp[i]+own.reduce((s,o,k)=>s+(o==i?CQ_PT[k]:0),0);if(v>bv){bv=v;bi=i}}return bi};
+  /* أحداث حقيقية */
+  const EV=[];(c.ev||[]).forEach(e=>{if(mine>=0)EV.push(Object.assign({u:myId(),n:S.name||'القائد',me:1,bi:mine},e))});
+  (c.rev2||[]).forEach(e=>{const bi=G.indexOf(e.b);if(bi>=0)EV.push(Object.assign({bi},e))});
+  const EV2=EV.filter(e=>e.t>=b&&e.t<=end);EV2.filter(e=>e.o).forEach(e=>{const h=H(e.u+'|'+e.t),n=2+h%3;for(let i=0;i<n;i++)EV2.push({t:e.t+8000+i*6000+H(e.u+e.t+'d'+i)%4000,k:e.k,bot:1,bi:e.bi,j:H(e.u+e.t+'j'+i)%MEM,sd:H(e.u+e.t+'s'+i),u:e.u+'#'+i})});
+  EV2.sort((x,y)=>x.t-y.t||String(x.u).localeCompare(String(y.u))||x.k-y.k);
+  const live=t=>Date.now()-t<180000;
+  const msgCap=(bi,k,prev,who)=>{if(!S.bat||mine<0)return;const nm=cqNm(k);
+   if(Math.random()<.5)cqChPush({sys:1,t:'🚩 '+G[bi]+' سيطرت على انعطاف '+nm+(prev>=0&&prev!=bi?' من '+(prev==SF?'القوات الخاصة':G[prev]):'')});
+   if(bi==mine)say(who,P(['🚩 سيطرت على انعطاف '+nm,'انعطاف '+nm+' صار لنا 🔥','هجوم ناجح على '+nm+' ⚔️']));
+   else if(prev==mine){toast('⚠️ '+G[bi]+' استولت على انعطاف '+nm);say(bName(G[mine],Math.floor(Math.random()*MEM)),P(['🚨 '+G[bi]+' أخذوا '+nm+'! مين يرجعه؟','استرجعوا '+nm+' بسرعة ⚔️']))}};
+  const applyEv=e=>{const r=Math.floor((e.t-b)/CQ_RD)+1,bi=e.bi;if(e.o)return;
+   if(e.bot){if(own[e.k]==bi)return;const g=gm[e.k]||.8,p=Math.max(.2,Math.min(.65,.72-.3*g)),ok=(e.sd%1000)/1000<p,fl=ok?CQ_FL:CQ_LF,who=bName(G[bi],e.j),prev=own[e.k];f[bi]+=fl;rg[bi]+=fl;mf[bi][e.j]=(mf[bi][e.j]||0)+fl;
+    if(ok){own[e.k]=bi;gm[e.k]=.6+(e.sd%500)/1000;rec(e.k,bi,r,fl)}else lose(e.k,bi,r,fl);
+    const key=e.u+e.t;if(!SAID.has(key)){SAID.add(key);if(live(e.t)&&bi==mine)cqChPush({i:0,n:who,t:ok?'✅ سيطرت على انعطاف '+cqNm(e.k)+' بأمر القائد 🚩 +'+fl:'❌ هاجمت '+cqNm(e.k)+' بأمر القائد وخسرت (+'+fl+')'});else if(live(e.t)&&ok)msgCap(bi,e.k,prev,who)}return}
+   const prev=own[e.k];f[bi]+=e.fl;rg[bi]+=e.fl;if(e.me)my+=e.fl;else rp[bi][e.n]=(rp[bi][e.n]||0)+e.fl;
+   if(e.ok){own[e.k]=bi;gm[e.k]=.6+((H(e.u+e.t)%1000)/1000)*.5;rec(e.k,bi,r,e.fl)}else lose(e.k,bi,r,e.fl);
+   const key=e.u+'|'+e.t;if(!SAID.has(key)){SAID.add(key);if(!e.me&&live(e.t)&&S.bat){cqChPush({i:bi==mine?0:1,n:e.n,t:(e.ok?'🚩 سيطرت على انعطاف ':'⚔️ هاجمت انعطاف ')+cqNm(e.k)+' · +'+e.fl+' علم'});if(e.ok&&prev==mine&&bi!=mine)toast('⚠️ '+e.n+' من '+G[bi]+' أخذ انعطاف '+cqNm(e.k))}}};
+  let ei=0,rd=1,t=b;const lastMsg=c.msgT||0;
+  while(t+TK<=now){t+=TK;const r=Math.floor((t-b)/CQ_RD)+1;
+   while(ei<EV2.length&&EV2[ei].t<=t)applyEv(EV2[ei++]);
+   if(r!=rd){pay();disp=own.slice();rd=r;rg.fill(0)}
+   const lv=t>lastMsg&&live(t),ld=lead();
+   for(let bi=0;bi<N;bi++){const isSF=bi==SF,M=isSF?8:MEM,act=isSF?.3:.7,rate=M*CQ_AT/(CQ_RD/TK)*act*(.6+rng()*.8);let n=Math.floor(rate)+(rng()<rate%1?1:0);const bn=isSF?'القوات الخاصة':G[bi];
+    while(n-->0){let tw=0;const W=[];for(let j=0;j<M;j++){const w=memA(bn,j);W.push(w);tw+=w}let x=rng()*tw,j=0;while(j<M-1&&x>W[j]){x-=W[j];j++}
+     const tg=CQ_XY.map((_,i)=>i).filter(i=>own[i]!=bi);if(!tg.length)break;
+     const tw2=tg.map(i=>CQ_PT[i]*(own[i]<0?1.3:1)*(own[i]==ld?1.5:1));let x2=rng()*tw2.reduce((a,v)=>a+v,0),q=0;while(q<tg.length-1&&x2>tw2[q]){x2-=tw2[q];q++}
+     const s=tg[q],prev=own[s],g=gm[s]||.8,p=isSF?.2:Math.max(.15,Math.min(.55,.62-.3*g)),roll=rng(),rr=rng();
+     if(roll<p){own[s]=bi;gm[s]=isSF?.35+rr*.2:.6+rr*.6;f[bi]+=CQ_FL;rg[bi]+=CQ_FL;rec(s,bi,r,CQ_FL);mf[bi][j]=(mf[bi][j]||0)+CQ_FL;if(lv&&!isSF)msgCap(bi,s,prev,bName(bn,j));else if(lv&&isSF&&prev==mine)toast('⚠️ القوات الخاصة استولت على انعطاف '+cqNm(s))}
+     else{f[bi]+=CQ_LF;rg[bi]+=CQ_LF;lose(s,bi,r,CQ_LF);mf[bi][j]=(mf[bi][j]||0)+CQ_LF}}}}
+  while(ei<EV2.length&&EV2[ei].t<=Date.now()&&EV2[ei].t<=end)applyEv(EV2[ei++]);
+  /* تحويل للعرض: كتيبتي أولاً */
+  const ord=(mine>=0?[mine]:[]).concat(G.map((_,i)=>i).filter(i=>i!=mine),[SF]),mp={};ord.forEach((ci,di)=>mp[ci]=di);
+  const T=cqTribes();c.tr=ord.map((ci,di)=>Object.assign(T[di]||{},{f:f[ci],rg:rg[ci],p:pp[ci]}));
+  c.own=own.map(o=>o<0?-1:mp[o]);c.gm=gm.slice();c.disp=disp?disp.map(o=>o<0?-1:mp[o]):null;
+  const rk=o=>{const z={};Object.entries(o).forEach(([k,v])=>z[mp[k]]=v);return z};c.h=hh.map(x=>{const z={};Object.entries(x).forEach(([r,o])=>z[r]=rk(o));return z});
+  c.oh=oh.map(x=>{const z={};Object.entries(x).forEach(([r,o])=>z[r]=mp[o]);return z});c.mf=ord.map(ci=>mf[ci]);c.rpB=ord.map(ci=>rp[ci]);c.rp=c.rpB[0]||{};c.my=my;c.rd=rd;c.ls=t;c.msgT=Math.max(lastMsg,t)}
+ let lastSig='';window.cqForce=()=>{lastSig=''};
+ const gfs=()=>{const c=S.cq;if(!c)return [];if(!c.gf||c.gfw!=c.wk||c.gf.length!=CQ_XY.length){c.gf=CQ_XY.map(()=>.4+Math.random()*1.6);c.gfw=c.wk;c.gfr=cqRound()}if(c.gfr!=cqRound()){c.gf=CQ_XY.map(()=>.4+Math.random()*1.6);c.gfr=cqRound()}return c.gf};
+ cqSim=function(){cqInit();const c=cqH();c.ev=c.ev||[];c.rev2=c.rev2||[];const end=c.wk+CQ_N*CQ_RD;
+  const sig=Math.floor(Math.min(Date.now(),end)/60000)+'|'+c.ev.length+'|'+c.rev2.length+'|'+(S.bat?S.bat.n:'')+'|'+c.wk;if(sig==lastSig&&c.tr&&c.tr.length)return 0;lastSig=sig;
+  recompute(c);const g=gfs();c.gm=c.gm.map((v,k)=>v*(g[k]||1));if(Date.now()>=end&&!c.paid)cqReward();save();return 1};
+ cqTop=function(i){const c=S.cq,t=c.tr[i],M=[],mf=(c.mf&&c.mf[i])||{},n=t.sf?8:MEM;
+  for(let j=0;j<n;j++){const v=mf[j]||0;if(v>0){const m=memb({n:t.n},j);M.push({n:m.n,lv:m.lv,f:v})}}
+  if(t.me)M.push({n:S.name||'القائد',lv:lvl(),f:c.my||0,me:1});Object.entries((c.rpB&&c.rpB[i])||{}).forEach(([n,v])=>M.push({n,lv:10,f:v}));return M.filter(m=>m.f>0).sort((a,b)=>b.f-a.f).slice(0,3)};
+ /* سحب هجمات كل لاعبي المجموعة الحقيقيين */
+ let pullT=0;async function pullAll(force){try{if(!onl()||!S.cq||!cqActive())return;if(!force&&Date.now()-pullT<30000)return;pullT=Date.now();const G=myGroup(S.cq.wk);
+  const q=await CLOUD.db.collection('pub').where('bat','in',G).limit(300).get();const R=[];
+  q.forEach(d=>{if(d.id===CLOUD.user.uid)return;const x=d.data();if(!x||!x.cqe||x.cqe.w!==S.cq.wk||!G.includes(x.cqe.b)||!Array.isArray(x.cqe.e))return;
+   x.cqe.e.forEach(a=>{if(Array.isArray(a)&&a.length>=4)R.push({t:+a[0],k:a[1]|0,ok:a[2]?1:0,fl:Math.min(99,a[3]|0),o:a[4]=='o'?1:0,u:d.id,n:clean(x.n||'لاعب',14),b:x.cqe.b})})});
+  const sg=R.map(e=>e.u+e.t).sort().join();if(sg!==(S.cq.rev2||[]).map(e=>e.u+e.t).sort().join()){S.cq.rev2=R;lastSig='';cqSim();if($('cnq').style.display=='block')cqUI(true);try{cqRefresh()}catch(e){}}}catch(e){console.warn('cqpull',e)}}
+ setInterval(()=>pullAll(),20000);setTimeout(()=>pullAll(true),5000);
+ show=(function(prev){return function(n){const r=prev.apply(this,arguments);if(n=='cnq')pullAll(true);return r}})(show);
+ lastSig='';try{if(S.cq)cqSim()}catch(e){console.warn(e)}
+})();
+;/* ===== v324b: النزاع المشترك الجديد يبدأ 7:00م للجميع ===== */
+(function(){
+ const OLD=Date.UTC(2026,11,11,14,25),ST=Date.UTC(2026,11,11,16,0);
+ const weekly=t=>{const d=new Date(t),day=d.getUTCDay();let b=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),15)-((day-5+7)%7)*86400000;if(b>t)b-=7*86400000;return b};
+ cqBase=function(t){const now=t||Date.now();CQ_RD=3*3600000;CQ_N=10;const b=weekly(now);if(now>=ST&&b<ST+5*86400000)return ST;if(now<ST&&now>=Date.UTC(2026,11,11,13,35))return weekly(Date.UTC(2026,11,11,13,0));return b};
+ const ci=cqInit;cqInit=function(){try{if(S.cq&&(S.cq.wk==OLD||S.cq.wk==Date.UTC(2026,11,11,13,35))&&!S.cq.paid)S.cq.paid=1}catch(e){}return ci.apply(this,arguments)};
+ setInterval(()=>{const n=Date.now();if(n<ST){const e=$('cqt');if(e){e.textContent=fmtT(ST-n);const p=e.parentNode;if(p&&p.firstChild&&p.firstChild.nodeType==3)p.firstChild.textContent='🌐 النزاع الأونلاين يبدأ اليوم 7:00 مساءً · مجموعتين × 6 كتائب + القوات الخاصة · يبدأ بعد '}}},250);
+ try{cqForce();cqSim()}catch(e){}
+})();
+;/* ===== v325: كل شي أونلاين — إنشاء كتيبة أونلاين، أعضاء ودردشة الكتيبة، حرب الكتائب، والنزاع ===== */
+(function(){
+ const H=str=>{let h=2166136261;for(const ch of String(str)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+ const RNG=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const bid=n=>'b'+H(n).toString(36);const FV=()=>firebase.firestore.FieldValue;const uid=()=>CLOUD.user.uid;
+ const FIX=BT.slice(0,12).map(b=>b.n);window._onBats=window._onBats||[];
+ /* --- قائمة الكتائب الأونلاين --- */
+ let listT=0;async function loadBats(force){try{if(!onl())return;if(!force&&Date.now()-listT<90000)return;listT=Date.now();const q=await CLOUD.db.collection('bats').limit(300).get();const A=[];
+  q.forEach(d=>{const x=d.data();if(x&&x.n&&!FIX.includes(x.n))A.push({n:clean(x.n,18),e:(x.e|0)%Math.max(1,EMB.length),c:+x.c||0,m:Object.keys(x.mem||{}).length})});
+  window._onBats=A;let ch=0;A.forEach(b=>{const o=BT.find(z=>z.n==b.n);if(!o){BT.push({n:b.n,m:15,p:0,e:b.e,w:0,l:0,on:1,c:b.c,rm:b.m});ch=1}else{o.rm=b.m}});
+  if(ch&&$('bat').style.display=='block')batUI();try{cqForce()}catch(e){}}catch(e){console.warn('loadBats',e)}}
+ setTimeout(()=>loadBats(true),3000);setInterval(()=>loadBats(),120000);
+ show=(function(prev){return function(n){const r=prev.apply(this,arguments);if(n=='bat')loadBats();return r}})(show);
+ /* --- مستند الكتيبة: الأعضاء + الدردشة + تبرعات الحرب --- */
+ let unsub=null,subN='',DOC=null;const seen=new Set();
+ async function ensureDoc(n,e,lead){const ref=CLOUD.db.collection('bats').doc(bid(n)),d=await ref.get();if(!d.exists)await ref.set({n,e:e|0,lead:lead||uid(),c:Date.now(),fx:FIX.includes(n)?1:0,mem:{},msgs:[]});return ref}
+ async function joinDoc(){try{if(!onl()||!S.bat)return;const ref=await ensureDoc(S.bat.n,S.bat.e);let pw=0;try{pw=myPower()}catch(e){}
+  await ref.update({['mem.'+uid()]:{n:clean(S.name||'القائد',14),lv:lvl(),pw,t:Date.now()}});S.bat.doc=bid(S.bat.n);save();listen()}catch(e){console.warn('joinDoc',e)}}
+ async function leaveDoc(n){try{if(!onl()||!n)return;await CLOUD.db.collection('bats').doc(bid(n)).update({['mem.'+uid()]:FV().delete()})}catch(e){}}
+ function listen(){if(!onl()||!S.bat)return;if(subN==S.bat.n&&unsub)return;if(unsub){try{unsub()}catch(e){}unsub=null}subN=S.bat.n;window._batDocOn=1;
+  unsub=CLOUD.db.collection('bats').doc(bid(S.bat.n)).onSnapshot(d=>{if(!d.exists||!S.bat||subN!=S.bat.n)return;DOC=d.data();
+   const M=Object.entries(DOC.mem||{}).map(([u,m])=>({n:clean(m.n||'لاعب',14),lv:m.lv|0,pw:m.pw|0,me:u===uid(),u}));window._setRL(S.bat.n,M);
+   (DOC.msgs||[]).forEach(m=>{const id=m.u+'_'+m.t;if(seen.has(id))return;seen.add(id);if(m.u===uid())return;if(Date.now()-m.t>6*3600000)return;addChat({n:clean(m.n||'لاعب',14),t:String(m.m||'').slice(0,120),real:1})});
+   warSync();if($('bat').style.display=='block'&&(btab=='mem'||btab=='war'))batUI()},e=>{console.warn('batdoc',e);unsub=null;window._batDocOn=0})}
+ async function sendMsg(v){try{if(!onl()||!S.bat)return;const ref=CLOUD.db.collection('bats').doc(bid(S.bat.n)),m={u:uid(),n:clean(S.name||'القائد',14),m:String(v).slice(0,120),t:Date.now()};seen.add(m.u+'_'+m.t);
+  await CLOUD.db.runTransaction(async tx=>{const d=await tx.get(ref);const a=((d.exists&&d.data().msgs)||[]).concat([m]).slice(-50);tx.update(ref,{msgs:a})})}catch(e){console.warn('sendMsg',e)}}
+ /* اعتراض: إرسال، انضمام، مغادرة، إنشاء */
+ $('bat').addEventListener('click',e=>{const t=e.target.closest('[data-send],[data-j],[data-leave]');if(!t)return;
+  if(t.dataset.send!==undefined){const v=(($('cin')||{}).value||'').trim();if(v)sendMsg(v)}
+  if(t.dataset.leave!==undefined&&S.bat){const n=S.bat.n;setTimeout(()=>{if(!S.bat||S.bat.n!=n){leaveDoc(n);if(unsub){try{unsub()}catch(_){}}unsub=null;subN='';window._batDocOn=0}},50)}
+  if(t.dataset.j!==undefined){const before=S.bat&&S.bat.n;setTimeout(()=>{if(S.bat&&S.bat.n!=before){const b=BT.find(x=>x.n==S.bat.n);if(b&&b.on)S.bat.on=1;S.bat.m=15;save();joinDoc()}},50)}},true);
+ $('bmod').addEventListener('click',e=>{const t=e.target.closest('[data-cdo]');if(!t)return;
+  if(!onl()){e.stopImmediatePropagation();return toast('🌐 تحتاج اتصال بالإنترنت لإنشاء كتيبة أونلاين')}
+  const nm=(($('cbn')||{}).value||'').trim().slice(0,18);if(nm&&(window._onBats||[]).some(b=>b.n==nm)){e.stopImmediatePropagation();return toast('هذا الاسم مستخدم')}
+  setTimeout(async()=>{if(!S.bat||S.bat.n!=nm)return;S.bat.on=1;S.bat.m=15;save();try{const ref=CLOUD.db.collection('bats').doc(bid(nm)),d=await ref.get();
+    if(d.exists&&d.data().lead!==uid()){toast('هذا الاسم مستخدم من كتيبة أخرى');return}
+    if(!d.exists)await ref.set({n:nm,e:S.bat.e|0,lead:uid(),c:Date.now(),fx:0,mem:{},msgs:[]});
+    if(!BT.some(b=>b.n==nm))BT.push({n:nm,m:15,p:0,e:S.bat.e|0,w:0,l:0,on:1,c:Date.now(),rm:1});joinDoc();toast('🌐 كتيبتك صارت أونلاين — يقدر أي لاعب ينضم لها')}catch(err){console.warn('create',err);toast('⚠️ تعذّر تسجيل الكتيبة أونلاين')}},80)},true);
+ batUI=(function(prev){return function(){prev();try{const P=$('bat');P.querySelectorAll('[data-j]').forEach(el=>{const b=BT[+el.dataset.j];if(!b)return;const row=el.closest('.br')||el.parentNode;if(row&&!row.querySelector('.onb')){const tg=row.querySelector('small');if(tg)tg.insertAdjacentHTML('beforeend',' <span class="onb" style="color:#7ee787">· 🌐 '+(b.rm||0)+' لاعب حقيقي</span>')}})}catch(e){}}})(batUI);
+ setInterval(()=>{if(onl()&&S.bat){if(!unsub)listen();}},15000);setTimeout(()=>{if(onl()&&S.bat)joinDoc()},5000);
+ setInterval(()=>{if(onl()&&S.bat)joinDoc()},600000);
+
+ /* --- حرب الكتائب أونلاين: جدول ثابت للجميع --- */
+ const E0=Date.UTC(2026,11,11,16,0),wid=t=>Math.floor(((t||Date.now())-E0)/WDUR),wst=i=>E0+i*WDUR;
+ const allBats=w=>{const st=wst(w);return FIX.concat((window._onBats||[]).filter(b=>b.c&&b.c<st&&!FIX.includes(b.n)).map(b=>b.n))};
+ function pairOf(n,w){const L=allBats(w).sort((a,b)=>H(a+'|w|'+w)-H(b+'|w|'+w));if(L.length%2)L.push('كتيبة الاحتياط');const i=L.indexOf(n);if(i<0)return null;return L[i^1]}
+ function botDonS(name,w){const r=RNG(H(name+'|d|'+w)),out={},pool=UN.filter(u=>!u.bm);
+  for(let j=0;j<15;j++){if(r()<.3)continue;const lv=memb({n:name},j).lv,P=Math.min(BOT_MAXP,300+r()*900),n=1+Math.floor(r()*BOT_MAXU),pl=pool.filter(u=>u.lv<=Math.max(3,Math.min(20,lv)));
+   const u=pl.slice().sort((a,b)=>Math.abs(upw(a)-P/n)-Math.abs(upw(b)-P/n))[0];if(u)out[u.k]=(out[u.k]||0)+n}return out}
+ const addU=(a,b)=>{const o=Object.assign({},a);Object.entries(b||{}).forEach(([k,n])=>{if(UN.find(u=>u.k==k))o[k]=(o[k]||0)+(n|0)});return o};
+ let oppReal={},oppT=0;
+ async function pullOpp(){try{const W=S.war;if(!onl()||!W||!W.ow||Date.now()-oppT<45000)return;oppT=Date.now();const d=await CLOUD.db.collection('bats').doc(bid(W.opp.n)).get();
+  const x=d.exists?d.data():null,r=(x&&x.wd&&x.wd['w'+W.wid])||{};let o={};Object.values(r).forEach(v=>{o=addU(o,v&&v.u)});oppReal=o;warSync()}catch(e){}}
+ function warSync(){const W=S.war;if(!W||!W.ow)return;let rm={};const r=(DOC&&DOC.wd&&DOC.wd['w'+W.wid])||{};Object.entries(r).forEach(([u,v])=>{if(u!==uid())rm=addU(rm,v&&v.u)});
+  W.md=addU(W.mdB,rm);W.od=addU(W.odB,oppReal);W.rmN=Object.keys(r).filter(u=>u!==uid()).length}
+ warNew=function(){if(!S.bat)return;const w=wid();if(w<0)return;if(S.warDone===w)return;const on=pairOf(S.bat.n,w);if(!on)return;const ob=BT.find(b=>b.n==on)||{e:H(on)%Math.max(1,EMB.length)};
+  const mdB=botDonS(S.bat.n,w),odB=botDonS(on,w);S.war={st:wst(w),wid:w,ow:1,opp:{n:on,e:ob.e},my:{},myP:0,myN:0,mdB,odB,md:mdB,od:odB,mm:Array.from({length:15},(_,i)=>({i,p:200+H(S.bat.n+i+w)%1200}))};S.warT=Date.now();
+  addChat({n:'النظام',t:'⚔️ بدأت حرب الكتائب ضد '+on+' — نفس الحرب عند كل الأعضاء · التبرع حتى نهاية اليوم'});warSync();save()};
+ if(S.war&&!S.war.ow){S.war=null;save()}
+ setInterval(()=>{try{if(!S.bat)return;const w=wid();if(w<0)return;if(S.war&&S.war.ow&&S.war.wid<w&&Date.now()-S.war.st>WDUR+6*3600000){S.war=null}if(!S.war&&S.warDone!==w)warNew();pullOpp()}catch(e){}},5000);
+ endB2=(function(prev){return function(w){const W=S.war,war=B2&&B2.war&&W&&W.ow;const r=prev.apply(this,arguments);if(war)S.warDone=W.wid;save();return r}})(endB2);
+ /* حفظ تبرعاتي في مستند الكتيبة */
+ donate=(function(prev){return function(){const r=prev.apply(this,arguments);try{const W=S.war;if(onl()&&W&&W.ow&&S.bat)CLOUD.db.collection('bats').doc(bid(S.bat.n)).update({['wd.w'+W.wid+'.'+uid()]:{n:clean(S.name||'القائد',14),u:W.my,t:Date.now()}}).catch(e=>console.warn('don',e))}catch(e){}return r}})(donate);
+ /* منع تسريع الحرب (لازم تنتهي بنفس الوقت عند الكل) */
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wspeed],[data-wnew]');if(!t||!S.war||!S.war.ow)return;e.stopImmediatePropagation();e.preventDefault();toast('🌐 الحرب أونلاين — تنتهي بنفس الوقت عند كل الأعضاء')},true);
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-wfight]');if(!t||!S.war||!S.war.ow)return;if(Date.now()<S.war.st+WDUR){e.stopImmediatePropagation();e.preventDefault();toast('⏳ المعركة تبدأ بعد '+fmtT(S.war.st+WDUR-Date.now()))}},true);
+})();
 ;hud();checkQ();requestAnimationFrame(frame);
 
 
