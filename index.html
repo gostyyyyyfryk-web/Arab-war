@@ -7137,10 +7137,10 @@ entryStep=function(dt){B2.u.forEach(u=>{if(!u.ent)return;if(u.sx==null){u.sx=u.g
 MS.forEach(m=>{if(!m.r)m.r={};if(m.r.e==null)m.r.e=Math.max(10,Math.min(200,Math.round(((m.r.g||0)/1000)*2+(m.r.s||0)*5)))});
 document.head.insertAdjacentHTML('beforeend','<style>#msn .oi2{color:#ffb070;font-weight:900}</style>');
 ;/* ===== v300: لا خروج ولا انسحاب بعد بدء المعركة ===== */
-(function(){const lock=()=>!!(B2&&B2.phase=='fight'&&!B2.replay);
+(function(){const lock=()=>!!(B2&&(B2.phase=='fight'||B2.phase=='deploy')&&!B2.replay&&$('bt').style.display!='none');
  document.head.insertAdjacentHTML('beforeend','<style>body.blk #back,body.blk #bex{display:none!important}</style>');
  setInterval(()=>document.body.classList.toggle('blk',lock()),150);
- ['back','bex'].forEach(id=>{const el=$(id);if(el)el.addEventListener('click',e=>{if(lock()){e.stopImmediatePropagation();e.preventDefault();toast('⚔️ لا يمكنك الخروج بعد بدء المعركة')}},true)});
+ ['back','bex'].forEach(id=>{const el=$(id);if(el)el.addEventListener('click',e=>{if(lock()){e.stopImmediatePropagation();e.preventDefault();toast('⚔️ لا يمكنك الخروج بعد دخول ساحة المعركة')}},true)});
  const sh=show;show=function(n){if(lock()&&$('bt').style.display!='none'&&n!=='bt')return;return sh.apply(this,arguments)};
 })();
 ;/* ===== v301: ألوان درجات الصواريخ الحقيقية + الوحدات تتقابل بخطين متوازيين + أسلحة متنوعة وانفجارات واقعية ===== */
@@ -7478,17 +7478,26 @@ document.head.insertAdjacentHTML('beforeend','<style>#msn .oi2{color:#ffb070;fon
 })();
 ;/* ===== v321: أمر الكتيبة بالهجوم (متزامن) + قوة حاميات النزاع عشوائية ===== */
 (function(){
- const sim0=cqSim;const gfs=()=>{const c=S.cq;if(!c)return [];if(!c.gf||c.gfw!=c.wk){c.gf=CQ_XY.map(()=>.55+Math.random()*1.05);c.gfw=c.wk}return c.gf};
+ const sim0=cqSim;const gfs=()=>{const c=S.cq;if(!c)return [];if(!c.gf||c.gfw!=c.wk){c.gf=CQ_XY.map(()=>.4+Math.random()*1.6);c.gfw=c.wk;c.gfr=cqRound()}if(c.gfr!=cqRound()){c.gf=CQ_XY.map(()=>.4+Math.random()*1.6);c.gfr=cqRound()}return c.gf};
  cqSim=function(){const r=sim0.apply(this,arguments);try{if(r&&S.cq&&S.cq.gm){const g=gfs();S.cq.gm=S.cq.gm.map((v,k)=>v*(g[k]||1))}}catch(e){}return r};
  const cqA0=cqArmy;cqArmy=function(k){try{const air=CQ_T[k]=='a',T=cqPow(k),pool=UN.filter(u=>!u.bm&&(air?u.c=='air':u.c!='air')).map(u=>[u.k,upw(u)]),o={};let left=T;
    for(let i=6;i>0;i--){const per=left/i*(.6+Math.random()*.8);let best=pool[0];pool.forEach(q=>{if(Math.abs(q[1]-per)<Math.abs(best[1]-per))best=q});o[best[0]]=(o[best[0]]||0)+1;left=Math.max(0,left-best[1])}return o}catch(e){return cqA0(k)}};
- endB2=(function(prev){return function(w){const k=B2&&B2.cq;const r=prev.apply(this,arguments);try{if(k!=null&&S.cq){const g=gfs();g[k]=.55+Math.random()*1.05;cqForce();cqSim();save()}}catch(e){}return r}})(endB2);
+ endB2=(function(prev){return function(w){const k=B2&&B2.cq;const r=prev.apply(this,arguments);try{if(k!=null&&S.cq){const g=gfs();g[k]=.4+Math.random()*1.6;cqForce();cqSim();save()}}catch(e){}return r}})(endB2);
  cqOrder=function(k){const c=S.cq;if(!c||!cqActive()||!S.bat)return;const now=Date.now();if(c.ordT&&now-c.ordT<8*60000)return toast('⏳ يمكنك إصدار أمر جديد بعد '+fmtT(8*60000-(now-c.ordT)));
   if(c.own[k]==0)return toast('هذا الانعطاف تحت سيطرتكم');c.ordT=now;const nm=cqNm(k);c.ev=c.ev||[];c.ev.push({t:now,k,o:1,ok:0,fl:0});
   cqChPush({i:0,n:S.name||'القائد',t:'📢 أمر: هجوم شامل على انعطاف '+nm+'!',me:1});toast('📢 أُرسل الأمر — الكتيبة تتحرك نحو انعطاف '+nm);snd('click');
   ['تمام يا قائد، متحرك ⚔️','أبشر، داخل على '+nm,'جاهز! 🪖'].slice(0,2).forEach((t,i)=>setTimeout(()=>cqChPush({i:0,n:memb({n:S.bat.n},1+Math.floor(Math.random()*14)).n,t}),1500+i*1800));
   cqForce();cqSim();save();try{pubUp(true)}catch(e){}cqRefresh();
   [12000,20000,28000,36000,45000].forEach(d=>setTimeout(()=>{cqForce();cqSim();cqRefresh();if($('cnq').style.display=='block')cqUI(true)},d))};
+})();
+;/* ===== v322: تصفير النزاع للجميع — يبدأ من جديد 5:25م ===== */
+(function(){
+ const OLD=Date.UTC(2026,11,11,13,35),ST=Date.UTC(2026,11,11,14,25);
+ const weekly=t=>{const d=new Date(t),day=d.getUTCDay();let b=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),15)-((day-5+7)%7)*86400000;if(b>t)b-=7*86400000;return b};
+ cqBase=function(t){const now=t||Date.now();CQ_RD=3*3600000;CQ_N=10;const b=weekly(now);if(now>=ST&&b<ST+5*86400000)return ST;if(now<ST&&now>=OLD)return weekly(OLD-1);return b};
+ const ci=cqInit;cqInit=function(){try{if(S.cq&&S.cq.wk==OLD&&!S.cq.paid){S.cq.paid=1}}catch(e){}return ci.apply(this,arguments)};
+ setInterval(()=>{const n=Date.now();if(n<ST){const e=$('cqt');if(e){e.textContent=fmtT(ST-n);const p=e.parentNode;if(p&&p.firstChild&&p.firstChild.nodeType==3)p.firstChild.textContent='🔒 نزاع جديد يبدأ اليوم 5:25 مساءً · 10 جولات × 3 ساعات · يبدأ بعد '}}},300);
+ try{if(window.cqForce)cqForce();cqSim()}catch(e){}
 })();
 ;hud();checkQ();requestAnimationFrame(frame);
 
