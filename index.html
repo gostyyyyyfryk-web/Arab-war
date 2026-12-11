@@ -7406,6 +7406,90 @@ document.head.insertAdjacentHTML('beforeend','<style>#msn .oi2{color:#ffb070;fon
   for(let j=0;j<N;j++){const f=mf[j]||0;if(f>0){const m=t.me?memb(S.bat,j+1):memb({n:t.n},j);M.push({n:m.n,lv:m.lv,f})}}
   if(t.me)M.push({n:S.name||'القائد',lv:lvl(),f:c.my||0,me:1});return M.filter(m=>m.f>0).sort((a,b)=>b.f-a.f).slice(0,3)};
 })();
+;/* ===== v320: توازن القتال حسب القوة + نزاع موحّد لكل أعضاء الكتيبة (نفس المنظور) ===== */
+(function(){
+ /* --- 1) توازن: كفاءة كل وحدة في المعركة تتناسب مع قوتها --- */
+ const RB={};
+ const calc=()=>{['g','a'].forEach(cat=>{const L=UN.filter(u=>cat=='a'?u.c=='air':u.c!='air');if(!L.length)return;
+   const cv=u=>{let s=0;L.forEach(t=>{const d=Math.max(1,u.a-t.d*.5)*(u.c=='arm'?1.5:1);s+=Math.sqrt(d*u.hp)});return s/L.length/Math.max(1,upw(u))};
+   const R=L.map(u=>[u.k,cv(u)]),gm=Math.exp(R.reduce((s,x)=>s+Math.log(x[1]),0)/R.length);R.forEach(([k,v])=>{RB[k]=Math.max(.45,Math.min(2.2,gm/v))})})};
+ calc();window._RB=RB;
+ const mk0=mkU;mkU=function(k){const u=mk0.apply(this,arguments);const r=RB[k]||1;if(u&&r!=1){u.a*=r;u.hp*=r;u.m*=r}return u};
+
+ /* --- 2) نزاع موحّد --- */
+ const H=str=>{let h=2166136261;for(const ch of String(str)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+ const RNG=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ cqTribes=function(){const wk=cqBase(),mine=S.bat?[{n:S.bat.n,e:S.bat.e,me:1}]:[];const o=BT.filter(b=>!S.bat||b.n!=S.bat.n).slice().sort((a,b)=>H(a.n+wk)-H(b.n+wk)).slice(0,6-mine.length).map(b=>({n:b.n,e:b.e}));
+  return mine.concat(o,[Object.assign({},CQ_SF)]).map(t=>Object.assign(t,{f:0,rg:0,p:0}))};
+ cqBotAtk=function(){return null};
+ 
+ const myId=()=>(window.CLOUD&&CLOUD.user&&CLOUD.user.uid)||'me';
+ const memN=(t,ai)=>t.me?15:t.sf?8:12+Math.floor(rnd(t.n.length*3+ai)*9);
+ const memA=(t,j)=>.25+rnd(t.n.length*11+j*5.3)*1.1;
+ const mName=(t,j)=>t.me?memb({n:t.n},j+1).n:memb({n:t.n},j).n;
+ const P=(r,a)=>a[Math.floor(r()*a.length)];
+ let talkT=0;const say=(n,tx)=>{if(Date.now()-talkT<40000)return;talkT=Date.now();cqChPush({i:0,n,t:tx})};const SAID=new Set();
+ function recompute(c){const b=c.wk,end=b+CQ_N*CQ_RD,now=Math.min(Date.now(),end),TK=60000,rng=RNG(H('cq'+b+(S.bat?S.bat.n:'')));
+  const keep=c.tr||[];c.tr=cqTribes();c.own=CQ_XY.map(()=>-1);c.gm=CQ_XY.map(()=>.45+rng()*.3);c.h=CQ_XY.map(()=>({}));c.oh=CQ_XY.map(()=>({}));c.mf=c.tr.map(()=>({}));c.rp={};c.my=0;c.disp=null;
+  const EV=[].concat((c.ev||[]).map(e=>Object.assign({u:myId(),n:S.name||'القائد',me:1},e)),c.rev||[]).filter(e=>e.t>=b&&e.t<=end);EV.filter(e=>e.o).forEach(e=>{const h=H(e.u+'|'+e.t),n=2+h%3;for(let i=0;i<n;i++)EV.push({t:e.t+8000+i*6000+H(e.u+e.t+'d'+i)%4000,k:e.k,bot:1,j:H(e.u+e.t+'j'+i)%15,sd:H(e.u+e.t+'s'+i),u:e.u+'#'+i})});EV.sort((x,y)=>x.t-y.t||String(x.u).localeCompare(String(y.u))||x.k-y.k);
+  let ei=0,rd=1;const lastMsg=c.msgT||0;let newMsgT=lastMsg;
+  const applyEv=e=>{const T=c.tr[0],r=Math.floor((e.t-b)/CQ_RD)+1;if(e.o)return;if(e.bot){if(c.own[e.k]==0)return;const g=c.gm[e.k]||.8,p=Math.max(.2,Math.min(.65,.72-.3*g)),ok=(e.sd%1000)/1000<p,fl=ok?CQ_FL:CQ_LF,nm=cqNm(e.k),who=mName(T,e.j);T.f+=fl;T.rg+=fl;c.mf[0][e.j]=(c.mf[0][e.j]||0)+fl;if(ok){c.own[e.k]=0;c.gm[e.k]=.6+(e.sd%500)/1000;cqRec(e.k,0,r)}else{const h=c.h[e.k][r]=c.h[e.k][r]||{};h[0]=(h[0]||0)+fl}const key=e.u+e.t;if(!SAID.has(key)&&Date.now()-e.t<180000){SAID.add(key);cqChPush({i:0,n:who,t:ok?'✅ سيطرت على انعطاف '+nm+' بأمر القائد 🚩 +'+fl:'❌ هاجمت '+nm+' بأمر القائد وخسرت (+'+fl+' أعلام)'})}else SAID.add(key);return}T.f+=e.fl;T.rg+=e.fl;if(e.me)c.my+=e.fl;else c.rp[e.n]=(c.rp[e.n]||0)+e.fl;
+   if(e.ok){c.own[e.k]=0;c.gm[e.k]=.6+((H(e.u+e.t)%1000)/1000)*.5;cqRec(e.k,0,r,e.fl)}else{const h=c.h[e.k][r]=c.h[e.k][r]||{};h[0]=(h[0]||0)+e.fl}};
+  let t=b;c.rd=1;c.tr.forEach(T=>{T.rg=0});
+  while(t+TK<=now){t+=TK;const r=Math.floor((t-b)/CQ_RD)+1;
+   while(ei<EV.length&&EV[ei].t<=t)applyEv(EV[ei++]);
+   if(r!=c.rd){cqPay(c);c.disp=c.own.slice();c.rd=r;c.tr.forEach(T=>T.rg=0)}
+   const live=t>lastMsg&&Date.now()-t<3*60000;if(t>newMsgT)newMsgT=t;
+   const rk=cqRank(),lead=rk[0]&&rk[0].i;
+   c.tr.forEach((T,ai)=>{const M=memN(T,ai),act=T.sf?.3:T.me?.65:.7,rate=M*CQ_AT/(CQ_RD/TK)*act*(.6+rng()*.8);let n=Math.floor(rate)+(rng()<rate%1?1:0);
+    while(n-->0){let tw=0;const W=[];for(let j=0;j<M;j++){const w=memA(T,j);W.push(w);tw+=w}let x=rng()*tw,j=0;while(j<M-1&&x>W[j]){x-=W[j];j++}
+     const tg=CQ_XY.map((_,i)=>i).filter(i=>c.own[i]!=ai);if(!tg.length)break;
+     const tw2=tg.map(i=>CQ_PT[i]*(c.own[i]<0?1.3:1)*(c.own[i]==lead?1.5:1)*(c.own[i]==0&&!T.me?1.1:1));let x2=rng()*tw2.reduce((a,v)=>a+v,0),q=0;while(q<tg.length-1&&x2>tw2[q]){x2-=tw2[q];q++}
+     const s=tg[q],prev=c.own[s],nm=cqNm(s),g=c.gm[s]||.8,p=T.sf?.2:Math.max(.15,Math.min(.55,.62-.3*g)),roll=rng(),rr=rng();
+     if(roll<p){c.own[s]=ai;c.gm[s]=T.sf?.35+rr*.2:.6+rr*.6;T.f+=CQ_FL;T.rg+=CQ_FL;cqRec(s,ai,r);c.mf[ai][j]=(c.mf[ai][j]||0)+CQ_FL;
+      if(live&&S.bat){const who=mName(T,j);if(Math.random()<.5)cqChPush({sys:1,t:'🚩 '+T.n+' سيطرت على انعطاف '+nm+(prev>=0&&prev!=ai?' من '+c.tr[prev].n:'')});
+       if(T.me)say(who,P(Math.random,['🚩 سيطرت على انعطاف '+nm+' +49',(prev>0?'أخذنا '+nm+' من '+c.tr[prev].n+' 💪':'انعطاف '+nm+' صار لنا 🔥'),'هجوم ناجح على '+nm+'، كمّلوا يا شباب ⚔️']));
+       else if(prev==0){toast('⚠️ '+T.n+' استولت على انعطاف '+nm);say(mName(c.tr[0],Math.floor(Math.random()*15)),P(Math.random,['🚨 '+T.n+' أخذوا '+nm+'! مين يرجعه؟','خسرنا '+nm+'، نحتاج '+(CQ_T[s]=='a'?'طائرات':'دبابات')+' قوية','استرجعوا '+nm+' بسرعة ⚔️']));if(!T.sf&&Math.random()<.35)cqChPush({i:ai,n:who,t:P(Math.random,['انعطاف '+nm+' لنا الحين 🚩','دفاعكم ضعيف يا '+c.tr[0].n+' 😏','ما راح تصمدون في '+nm])})}
+       else if(!T.sf&&Math.random()<.06)cqChPush({i:ai,n:who,t:P(Math.random,['انعطاف '+nm+' لنا 🚩','الجولة هذي لـ '+T.n+' 🔥','جاييكم يا '+(prev>=0?c.tr[prev].n:'الجميع')+' 😤'])})}}
+     else{T.f+=CQ_LF;T.rg+=CQ_LF;const h=c.h[s][r]=c.h[s][r]||{};h[ai]=(h[ai]||0)+CQ_LF;c.mf[ai][j]=(c.mf[ai][j]||0)+CQ_LF}}})}
+  while(ei<EV.length&&EV[ei].t<=Date.now()&&EV[ei].t<=end)applyEv(EV[ei++]);
+  c.msgT=newMsgT;c.ls=t;keep.forEach((o,i)=>{if(c.tr[i]&&o.n==c.tr[i].n&&o.lastSeen)c.tr[i].lastSeen=o.lastSeen});return t}
+ let lastSig='';
+ window.cqForce=()=>{lastSig=''};cqSim=function(){cqInit();const c=cqH();c.ev=c.ev||[];c.rev=c.rev||[];const end=c.wk+CQ_N*CQ_RD;
+  const sig=Math.floor(Math.min(Date.now(),end)/60000)+'|'+c.ev.length+'|'+c.rev.length+'|'+(S.bat?S.bat.n:'');if(sig==lastSig&&c.tr&&c.tr.length)return 0;lastSig=sig;
+  recompute(c);if(Date.now()>=end&&!c.paid)cqReward();save();return 1};
+ /* تسجيل هجمات اللاعب كأحداث */
+ endB2=(function(prev){return function(w){const k=B2&&B2.cq,c=S.cq,f0=c&&c.tr&&c.tr[0]?c.tr[0].f:0,act=k!=null&&cqActive();const r=prev.apply(this,arguments);
+  try{if(act&&c){const fl=Math.max(0,Math.round(c.tr[0].f-f0)),ok=c.own[k]==0&&w&&!(B2&&B2.draw)?1:0;c.ev=c.ev||[];c.ev.push({t:Date.now(),k,ok,fl:fl||(ok?CQ_FL:CQ_LF)});lastSig='';cqSim();save();try{pubUp(true)}catch(e){}}}catch(e){console.warn(e)}return r}})(endB2);
+ /* أفضل الأعضاء: بوتات + لاعبون حقيقيون */
+ cqTop=function(i){const c=S.cq,t=c.tr[i],M=[],mf=(c.mf&&c.mf[i])||{},N=memN(t,i);
+  for(let j=0;j<N;j++){const f=mf[j]||0;if(f>0){const m=t.me?memb({n:t.n},j+1):memb({n:t.n},j);M.push({n:m.n,lv:m.lv,f})}}
+  if(t.me){M.push({n:S.name||'القائد',lv:lvl(),f:c.my||0,me:1});Object.entries(c.rp||{}).forEach(([n,f])=>M.push({n,lv:10,f}))}return M.filter(m=>m.f>0).sort((a,b)=>b.f-a.f).slice(0,3)};
+ /* مزامنة هجمات زملاء الكتيبة الحقيقيين عبر السحابة */
+ const pd=pubData;pubData=function(){const d=pd.apply(this,arguments);try{if(!CLOUD.noCq&&S.cq&&S.bat&&S.cq.ev&&S.cq.ev.length)d.cqe={w:S.cq.wk,b:S.bat.n,e:S.cq.ev.slice(-80).map(e=>e.o?[e.t,e.k,0,0,'o']:[e.t,e.k,e.ok,e.fl])}}catch(e){}return d};
+ const pu=pubUp;pubUp=async function(force){await pu.apply(this,arguments);try{if(CLOUD.pubDeny&&!CLOUD.noCq){CLOUD.noCq=1;CLOUD.pubDeny=0;CLOUD.pubSig='';await pu(true)}}catch(e){}};
+ async function pullMates(){try{if(!onl()||!S.bat||!S.cq||!cqActive())return;const q=await CLOUD.db.collection('pub').where('bat','==',S.bat.n).limit(50).get();const R=[];
+  q.forEach(d=>{if(d.id===CLOUD.user.uid)return;const x=d.data();if(!x||!x.cqe||x.cqe.w!==S.cq.wk||x.cqe.b!==S.bat.n||!Array.isArray(x.cqe.e))return;
+   x.cqe.e.forEach(a=>{if(Array.isArray(a)&&a.length>=4)R.push({t:+a[0],k:a[1]|0,ok:a[2]?1:0,fl:Math.min(99,a[3]|0),o:a[4]=='o'?1:0,u:d.id,n:clean(x.n||'لاعب',14)})})});
+  const sig=JSON.stringify(R.map(e=>[e.u,e.t]));if(sig!==JSON.stringify((S.cq.rev||[]).map(e=>[e.u,e.t]))){S.cq.rev=R;lastSig='';cqSim();if($('cnq').style.display=='block')cqUI(true)}}catch(e){console.warn('cqsync',e)}}
+ setInterval(pullMates,45000);setTimeout(pullMates,6000);
+ setInterval(()=>{try{if(S.cq&&S.cq.ev&&S.cq.ev.length&&cqActive())pubUp(true)}catch(e){}},300000);
+ lastSig='';try{if(S.cq&&cqActive()){cqSim()}}catch(e){console.warn(e)}
+})();
+;/* ===== v321: أمر الكتيبة بالهجوم (متزامن) + قوة حاميات النزاع عشوائية ===== */
+(function(){
+ const sim0=cqSim;const gfs=()=>{const c=S.cq;if(!c)return [];if(!c.gf||c.gfw!=c.wk){c.gf=CQ_XY.map(()=>.55+Math.random()*1.05);c.gfw=c.wk}return c.gf};
+ cqSim=function(){const r=sim0.apply(this,arguments);try{if(r&&S.cq&&S.cq.gm){const g=gfs();S.cq.gm=S.cq.gm.map((v,k)=>v*(g[k]||1))}}catch(e){}return r};
+ const cqA0=cqArmy;cqArmy=function(k){try{const air=CQ_T[k]=='a',T=cqPow(k),pool=UN.filter(u=>!u.bm&&(air?u.c=='air':u.c!='air')).map(u=>[u.k,upw(u)]),o={};let left=T;
+   for(let i=6;i>0;i--){const per=left/i*(.6+Math.random()*.8);let best=pool[0];pool.forEach(q=>{if(Math.abs(q[1]-per)<Math.abs(best[1]-per))best=q});o[best[0]]=(o[best[0]]||0)+1;left=Math.max(0,left-best[1])}return o}catch(e){return cqA0(k)}};
+ endB2=(function(prev){return function(w){const k=B2&&B2.cq;const r=prev.apply(this,arguments);try{if(k!=null&&S.cq){const g=gfs();g[k]=.55+Math.random()*1.05;cqForce();cqSim();save()}}catch(e){}return r}})(endB2);
+ cqOrder=function(k){const c=S.cq;if(!c||!cqActive()||!S.bat)return;const now=Date.now();if(c.ordT&&now-c.ordT<8*60000)return toast('⏳ يمكنك إصدار أمر جديد بعد '+fmtT(8*60000-(now-c.ordT)));
+  if(c.own[k]==0)return toast('هذا الانعطاف تحت سيطرتكم');c.ordT=now;const nm=cqNm(k);c.ev=c.ev||[];c.ev.push({t:now,k,o:1,ok:0,fl:0});
+  cqChPush({i:0,n:S.name||'القائد',t:'📢 أمر: هجوم شامل على انعطاف '+nm+'!',me:1});toast('📢 أُرسل الأمر — الكتيبة تتحرك نحو انعطاف '+nm);snd('click');
+  ['تمام يا قائد، متحرك ⚔️','أبشر، داخل على '+nm,'جاهز! 🪖'].slice(0,2).forEach((t,i)=>setTimeout(()=>cqChPush({i:0,n:memb({n:S.bat.n},1+Math.floor(Math.random()*14)).n,t}),1500+i*1800));
+  cqForce();cqSim();save();try{pubUp(true)}catch(e){}cqRefresh();
+  [12000,20000,28000,36000,45000].forEach(d=>setTimeout(()=>{cqForce();cqSim();cqRefresh();if($('cnq').style.display=='block')cqUI(true)},d))};
+})();
 ;hud();checkQ();requestAnimationFrame(frame);
 
 
