@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>/* v388: عرض أي خطأ على الشاشة */(function(){var n=0;function sh(m){try{if(n++>4)return;var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:4px;right:4px;bottom:4px;z-index:2147483647;background:#300;color:#fff;font:12px monospace;padding:8px;border:2px solid #f44;direction:ltr;text-align:left;white-space:pre-wrap;max-height:45vh;overflow:auto';(document.body||document.documentElement).appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
+window.addEventListener('error',function(e){sh('ERR: '+(e.message||e)+' @'+(e.lineno||'')+':'+(e.colno||''))});window.addEventListener('unhandledrejection',function(e){var r=e.reason;sh('REJ: '+(r&&(r.stack||r.message)||r))});window._errShow=sh})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>حرب العرب – Arab War</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a1420"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
@@ -744,7 +745,7 @@ let _bb=null;function battleBG(){if(_bb)return _bb;_bb=document.createElement('c
  return _bb}
 function jet(t){try{jetFly(t)}catch(e){}}
 function frame(t){try{
- const W=cv.width,H=cv.height,k=cam.z*dpr,m=main;m.setTransform(1,0,0,1,0,0);m.fillStyle='#1b6fa6';m.fillRect(0,0,W,H);m.setTransform(k,0,0,k,W/2-cam.x*k,H/2-cam.y*k);m.imageSmoothingQuality='high';m.drawImage(bg,-330,0,1700,1000);
+ const W=cv.width,H=cv.height,k=cam.z*dpr,m=main;m.setTransform(1,0,0,1,0,0);m.fillStyle='#1b6fa6';m.fillRect(0,0,W,H);m.setTransform(k,0,0,k,W/2-cam.x*k,H/2-cam.y*k);m.imageSmoothingQuality='high';_bgD(m,k);
  m.strokeStyle='rgba(255,255,255,.35)';m.lineWidth=1.5;m.beginPath();for(let x=0;x<GW;x++)for(let y=0;y<GW;y++)if(isSea(x,y)){const p=P(x+.5,y+.5),o=Math.sin(t/700+x*2+y*3)*6;m.moveTo(p[0]-8+o,p[1]);m.lineTo(p[0]+6+o,p[1])}m.stroke();
  S.b.forEach(b=>pad(b[1],b[2],DEF[b[0]].w,DEF[b[0]].d));foam(t);
  const T=t/1000,O=[];S.b.forEach(b=>{const D=DEF[b[0]];O.push({d:b[1]+b[2]+D.w+D.d-1,f:()=>drawB(b,t)})});trees.forEach(r=>O.push({d:r.d,f:()=>tree(r.x,r.y,r.k)}));
@@ -8596,6 +8597,9 @@ try{DEF.power.max=10;setInterval(()=>{if(DEF.power.max!==10)DEF.power.max=10},20
 ;/* ===== v387: تسجيل التخزين المؤقت (sw.js) ===== */
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{});
  navigator.serviceWorker.addEventListener&&navigator.serviceWorker.addEventListener('controllerchange',()=>{})}}catch(e){}
+;/* ===== v388: الأرض تنرسم من نسخة مصغرة جاهزة بدل الصورة الكبيرة كل إطار ===== */
+var _bgV=0;function _bgD(m,k){try{const s=Math.min(2,Math.max(.25,Math.ceil(k*4)/4));let C=_bgD.c;if(!C||_bgD.v!==_bgV||_bgD.s!==s){if(!C)C=_bgD.c=document.createElement('canvas');C.width=Math.round(1700*s);C.height=Math.round(1000*s);const x=C.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bg,0,0,C.width,C.height);_bgD.v=_bgV;_bgD.s=s}m.drawImage(C,-330,0,1700,1000)}catch(e){m.drawImage(bg,-330,0,1700,1000)}}
+bake=(function(p){return function(){try{return p.apply(this,arguments)}finally{_bgV++}}})(bake);
 ;hud();checkQ();requestAnimationFrame(frame);
 
 
