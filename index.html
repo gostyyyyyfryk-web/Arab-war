@@ -648,7 +648,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('but
 document.addEventListener('pointerdown',Au);
 $('sndb').onclick=()=>{mute=!mute;$('sndb').textContent=mute?'🔇':'🔊'};
 /* كاميرا وتحكم */
-const dpr=Math.min(1.5,window.devicePixelRatio||1);let cam={x:OX,y:OY+14*TH-30,z:1.15},VW=400,VH=700,gh=null;
+let dpr=Math.min(1.5,window.devicePixelRatio||1);let cam={x:OX,y:OY+14*TH-30,z:1.15},VW=400,VH=700,gh=null;
 function resize(){VW=cv.clientWidth||400;VH=cv.clientHeight||700;cv.width=VW*dpr;cv.height=VH*dpr}
 addEventListener('resize',resize);resize();
 const clampCam=()=>{cam.x=Math.max(-120,Math.min(1180,cam.x));cam.y=Math.max(120,Math.min(900,cam.y))};
@@ -8600,6 +8600,12 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anth
 ;/* ===== v388: الأرض تنرسم من نسخة مصغرة جاهزة بدل الصورة الكبيرة كل إطار ===== */
 var _bgV=0;function _bgD(m,k){try{const s=Math.min(2,Math.max(.25,Math.ceil(k*4)/4));let C=_bgD.c;if(!C||_bgD.v!==_bgV||_bgD.s!==s){if(!C)C=_bgD.c=document.createElement('canvas');C.width=Math.round(1700*s);C.height=Math.round(1000*s);const x=C.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bg,0,0,C.width,C.height);_bgD.v=_bgV;_bgD.s=s}m.drawImage(C,-330,0,1700,1000)}catch(e){m.drawImage(bg,-330,0,1700,1000)}}
 bake=(function(p){return function(){try{return p.apply(this,arguments)}finally{_bgV++}}})(bake);
+;/* ===== v390: جودة تلقائية — إذا الجوال بطيء تنزل دقة الرسم ويخف الحمل ===== */
+(function(){let n=0,t0=0,bad=0,done=0;function chk(t){if(done)return;if(!t0)t0=t;n++;if(t-t0>=2500){const fps=n*1000/(t-t0);n=0;t0=t;if(document.hidden){requestAnimationFrame(chk);return}
+ if(fps<45)bad++;else bad=Math.max(0,bad-1);
+ if(bad>=2&&dpr>1){dpr=1;try{resize()}catch(e){}bad=0}
+ else if(bad>=2&&dpr<=1){try{const c=cv.getContext('2d'),d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'imageSmoothingQuality');d.set.call(c,'low');Object.defineProperty(c,'imageSmoothingQuality',{get(){return 'low'},set(){},configurable:true});window._lowQ=1}catch(e){}done=1;return}}
+ requestAnimationFrame(chk)}setTimeout(()=>requestAnimationFrame(chk),4000)})();
 ;hud();checkQ();requestAnimationFrame(frame);
 
 
