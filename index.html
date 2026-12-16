@@ -8606,6 +8606,13 @@ bake=(function(p){return function(){try{return p.apply(this,arguments)}finally{_
  if(bad>=2&&dpr>1){dpr=1;try{resize()}catch(e){}bad=0}
  else if(bad>=2&&dpr<=1){try{const c=cv.getContext('2d'),d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'imageSmoothingQuality');d.set.call(c,'low');Object.defineProperty(c,'imageSmoothingQuality',{get(){return 'low'},set(){},configurable:true});window._lowQ=1}catch(e){}done=1;return}}
  requestAnimationFrame(chk)}setTimeout(()=>requestAnimationFrame(chk),4000)})();
+;/* ===== v391: دمج طلبات إعادة رسم الأرض (كانت تتكرر 25 مرة وقت الفتح وتسبب تعليق) + تقليل الأشجار 50% ===== */
+(function(){const q0=_bakeQ;let t=0,first=0;_bakeQ=function(){if(t)return;const d=performance.now()<60000?700:150;t=setTimeout(()=>{t=0;q0()},d)}})();
+(function(){try{for(let i=trees.length-1;i>=0;i--)if(rnd(trees[i].x*4.7+trees[i].y*8.3)<.5)trees.splice(i,1)}catch(e){}
+ try{const p1=pine;pine=function(px,py,s,snow){if(rnd(px*.731+py*1.913)<.5)return;return p1.apply(this,arguments)}}catch(e){}
+ try{if(typeof oak=='function'){const o1=oak;oak=function(px,py,s){if(rnd(px*1.117+py*.587)<.5)return;return o1.apply(this,arguments)}}}catch(e){}
+ try{if(typeof btree=='function'){const b1=btree;btree=function(c,x,y,s,k){if(rnd(x*.913+y*1.37)<.5)return;return b1.apply(this,arguments)}}}catch(e){}
+ _bakeQ()})();
 ;hud();checkQ();requestAnimationFrame(frame);
 
 
