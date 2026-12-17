@@ -8687,8 +8687,12 @@ bake=(function(p){return function(){try{return p.apply(this,arguments)}finally{_
  let done=0;const iv=setInterval(async()=>{if(done||!CLOUD.ok||!window.firebase||!firebase.apps||!firebase.apps.length)return;done=1;clearInterval(iv);
   let mode=null;try{mode=localStorage.getItem('gRedir')}catch(e){}if(!mode)return;localStorage.removeItem('gRedir');const auth=firebase.auth();
   try{const r=await auth.getRedirectResult();if(r&&r.user){toast(mode=='link'?'✅ تم ربط حسابك بـ Google — تقدمك محفوظ':'✅ تم الدخول بحساب Google');try{await cloudUp(true)}catch(e){}cloudUI()}}
-  catch(e){if(e.code=='auth/credential-already-in-use'&&e.credential){if(confirm('هذا الحساب مرتبط بتقدّم محفوظ سابقاً. هل تريد تحميله؟ (سيُستبدل التقدم الحالي على هذا الجهاز)')){window._cloudSwitch=1;try{await auth.signInWithCredential(e.credential)}catch(x){toast('⚠️ '+(x.code||x.message))}}}
-   else toast('⚠️ تعذّر تسجيل Google: '+(e.code||e.message))}},400);
+  catch(e){let cred=e.credential;try{if(!cred)cred=firebase.auth.GoogleAuthProvider.credentialFromError(e)}catch(x){}
+   if(cred&&/credential-already-in-use|email-already-in-use|account-exists/.test(e.code||'')){
+    if(confirm('حساب Google هذا عليه قاعدة محفوظة من قبل.\nتبي ترجع لها؟ (التقدم الحالي في هذا الجهاز بيُستبدل بها)')){window._cloudSwitch=1;
+     try{await auth.signInWithCredential(cred);toast('☁️ جاري تحميل قاعدتك...')}
+     catch(x){if(/account-exists|email-already/.test(x.code||''))alert('هذا الإيميل مسجّل بكلمة مرور.\nادخل من زر Email بنفس الإيميل وكلمة المرور.');else alert('تعذّر الدخول: '+(x.code||x.message))}}}
+   else alert('تعذّر تسجيل Google: '+(e.code||e.message))}},400);
  document.head.insertAdjacentHTML('beforeend','<style>#sett [data-cl="up"]{display:none!important}#sett .cl2:not(:has(button:not([data-cl="up"]))){display:none!important}</style>');
 })();
 ;hud();checkQ();requestAnimationFrame(frame);
