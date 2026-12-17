@@ -8703,14 +8703,17 @@ bake=(function(p){return function(){try{return p.apply(this,arguments)}finally{_
  if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(fit,120));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fit,200)});
  setTimeout(fit,300);setTimeout(fit,1500);setInterval(fit,3000)})();
-;/* ===== v396: زر Google يسألك: ترجع قاعدة قديمة ولا تربط تقدمك الحالي ===== */
-(function(){const g1=cloudGoogle;cloudGoogle=async function(){try{const a=firebase.auth();if(a.currentUser&&a.currentUser.isAnonymous&&/^android-app:|/.test('')){
-  const back=confirm('عندك قاعدة محفوظة من قبل على حساب Google وتبي ترجعها؟\n\nموافق = رجّع قاعدتي القديمة\nإلغاء = اربط تقدمي الحالي بحساب Google');
-  if(back){try{await cloudUp(true)}catch(e){}localStorage.setItem('gRedir','switch');window._cloudSwitch=1;
-   const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
-   if(/workers\.dev$/.test(location.hostname)||/^android-app:/.test(document.referrer||'')||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))return a.signInWithRedirect(prov);
-   try{await a.signInWithPopup(prov)}catch(e){if(e.code!='auth/popup-closed-by-user')alert('تعذّر الدخول: '+(e.code||e.message))}return}}}catch(e){}
- return g1.apply(this,arguments)}})();
+;/* ===== v397: زر Google يفتح نافذة اختيار داخل اللعبة (رجّع قاعدتي / اربط تقدمي) ===== */
+(function(){const g1=cloudGoogle;
+ document.head.insertAdjacentHTML('beforeend','<style>#gch{position:fixed;inset:0;z-index:99999;background:#000b;display:none;align-items:center;justify-content:center}#gch .b{width:86%;max-width:420px;background:linear-gradient(#1d3352,#0e1c30);border:2px solid #e8b53a;border-radius:16px;padding:18px;color:#fff;text-align:center;font-family:inherit}#gch b{display:block;font-size:18px;color:#ffd866;margin-bottom:8px}#gch p{font-size:14px;opacity:.9;margin:0 0 14px}#gch button{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;font-size:16px;font-weight:bold;font-family:inherit;border:1px solid #fff4;color:#fff}#gch .y{background:linear-gradient(#3fae49,#1f7a2b)}#gch .l{background:linear-gradient(#2f6fd0,#1b4a94)}#gch .n{background:#ffffff14}</style>');
+ document.body.insertAdjacentHTML('beforeend','<div id="gch"><div class="b"><b>🔗 حساب Google</b><p>وش تبي تسوي؟</p><button class="y" data-g="back">↩️ رجّع قاعدتي القديمة</button><button class="l" data-g="link">➕ اربط تقدمي الحالي بحساب Google</button><button class="n" data-g="x">إلغاء</button></div></div>');
+ const M=document.getElementById('gch');
+ M.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b&&e.target!==M)return;M.style.display='none';const k=b?b.dataset.g:'x';if(k=='x')return;
+  if(k=='link')return g1();
+  /* رجوع: نفتح نافذة Google فوراً (لازم مباشرة بعد الضغطة) */
+  const a=firebase.auth(),prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});window._cloudSwitch=1;
+  a.signInWithPopup(prov).then(()=>toast('☁️ جاري تحميل قاعدتك...')).catch(err=>{if(err.code=='auth/popup-blocked'||err.code=='auth/operation-not-supported-in-this-environment'){try{localStorage.setItem('gRedir','switch')}catch(x){}a.signInWithRedirect(prov)}else if(err.code!='auth/popup-closed-by-user'&&err.code!='auth/cancelled-popup-request'){window._cloudSwitch=0;alert('تعذّر الدخول: '+(err.code||err.message))}})});
+ cloudGoogle=async function(){try{const a=firebase.auth();if(CLOUD.ok&&a.currentUser&&a.currentUser.isAnonymous){M.style.display='flex';return}}catch(e){}return g1.apply(this,arguments)}})();
 ;hud();checkQ();requestAnimationFrame(frame);
 
 
