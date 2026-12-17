@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>/* v392: قياس وقت الفتح */(function(){var G=window._dg={fz:[],bk:[]},l=0;function f(t){if(l&&t-l>400)G.fz.push([Math.round(l/100)/10,Math.round(t-l)]);l=t;if(t<200000)requestAnimationFrame(f)}requestAnimationFrame(f)})();</script><script>/* v388: عرض أي خطأ على الشاشة */(function(){var n=0;function sh(m){try{if(n++>4)return;var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:4px;right:4px;bottom:4px;z-index:2147483647;background:#300;color:#fff;font:12px monospace;padding:8px;border:2px solid #f44;direction:ltr;text-align:left;white-space:pre-wrap;max-height:45vh;overflow:auto';(document.body||document.documentElement).appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>/* v394: عدّاد الصور اللي لسه تتحمل */(function(){try{window._imgPend=0;const D=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:D.enumerable,get(){return D.get.call(this)},set(v){if(!this._pt&&v&&!/^data:/.test(v)){this._pt=1;window._imgPend++;const d=()=>{if(this._pt){this._pt=0;window._imgPend--}};this.addEventListener('load',d,{once:true});this.addEventListener('error',d,{once:true})}D.set.call(this,v)}})}catch(e){}})();</script><script>/* v392: قياس وقت الفتح */(function(){var G=window._dg={fz:[],bk:[]},l=0;function f(t){if(l&&t-l>400)G.fz.push([Math.round(l/100)/10,Math.round(t-l)]);l=t;if(t<200000)requestAnimationFrame(f)}requestAnimationFrame(f)})();</script><script>/* v388: عرض أي خطأ على الشاشة */(function(){var n=0;function sh(m){try{(window._errs=window._errs||[]).push(m);if(!/[?&]dbg=1/.test(location.search))return;if(n++>4)return;var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:4px;right:4px;bottom:4px;z-index:2147483647;background:#300;color:#fff;font:12px monospace;padding:8px;border:2px solid #f44;direction:ltr;text-align:left;white-space:pre-wrap;max-height:45vh;overflow:auto';(document.body||document.documentElement).appendChild(d)}d.textContent+=m+'\n'}catch(e){}}
 window.addEventListener('error',function(e){sh('ERR: '+(e.message||e)+' @'+(e.lineno||'')+':'+(e.colno||''))});window.addEventListener('unhandledrejection',function(e){var r=e.reason;sh('REJ: '+(r&&(r.stack||r.message)||r))});window._errShow=sh})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>حرب العرب – Arab War</title>
@@ -2419,7 +2419,7 @@ function spdTrain(idx){const items=idx.map(i=>S.tq[i]).filter(Boolean),cost=item
 function sellModal(){$('bmt2').textContent='📦 استيراد سلاح';$('bmb2').innerHTML='<div class="wbox"><h3>🔒 متاح للأعضاء الحقيقيين فقط</h3><p>البيع والشراء يتم بين اللاعبين الحقيقيين في كتيبتك فقط، والأعضاء الحاليون لاعبون آليون (بوتات) لا يمكنهم الشراء.</p><p class="rw">ستُفتح التجارة عند تشغيل سيرفر اللعبة وانضمام لاعبين حقيقيين.</p></div>';$('bmod').style.display='flex'}
 /* --- سجل انتصارات وهزائم حقيقي لكل كتيبة حسب حروبها --- */
 S.btr=S.btr||{};BT.forEach(b=>{const r=S.btr[b.n]||(S.btr[b.n]={w:0,l:0});b.w=r.w;b.l=r.l});
-function simBotWars(){const day=Math.floor(Date.now()/86400000);if(S.btrD==null){S.btrD=day;return}let n=Math.min(7,day-S.btrD);while(n-->0){const L=BT.filter(b=>!S.bat||b.n!=S.bat.n).sort(()=>Math.random()-.5);for(let i=0;i+1<L.length;i+=2){const a=L[i],c=L[i+1],wa=a.p*(.75+Math.random()*.5)>c.p*(.75+Math.random()*.5),W=wa?a:c,Lo=wa?c:a;S.btr[W.n].w++;S.btr[Lo.n].l++}}S.btrD=day;BT.forEach(b=>{b.w=S.btr[b.n].w;b.l=S.btr[b.n].l});save()}
+function simBotWars(){try{S.btr=S.btr||{};BT.forEach(b=>{if(!S.btr[b.n])S.btr[b.n]={w:b.w|0,l:b.l|0}})}catch(e){}const day=Math.floor(Date.now()/86400000);if(S.btrD==null){S.btrD=day;return}let n=Math.min(7,day-S.btrD);while(n-->0){const L=BT.filter(b=>!S.bat||b.n!=S.bat.n).sort(()=>Math.random()-.5);for(let i=0;i+1<L.length;i+=2){const a=L[i],c=L[i+1],wa=a.p*(.75+Math.random()*.5)>c.p*(.75+Math.random()*.5),W=wa?a:c,Lo=wa?c:a;S.btr[W.n].w++;S.btr[Lo.n].l++}}S.btrD=day;BT.forEach(b=>{b.w=S.btr[b.n].w;b.l=S.btr[b.n].l});save()}
 simBotWars();setInterval(simBotWars,600000);
 endB2=(function(prev){return function(w){const war=B2&&B2.war&&!B2.replay,on=war&&S.war&&S.war.opp.n;prev(w);if(war&&on&&S.btr[on]){const ob=BT.find(b=>b.n==on);if(ob){S.btr[on]={w:ob.w,l:ob.l}}save()}}})(endB2);
 /* --- إعادة عرض حروب الكتائب --- */
@@ -3879,7 +3879,7 @@ $('sett').addEventListener('click',async e=>{if(!e.target.dataset||!e.target.dat
  if(p=='granted'){S.ntf=1;save();toast('🔔 تم تفعيل الإشعارات: انتهاء التدريب، المكافأة اليومية، بدء النزاع')}else toast('⚠️ لم يتم السماح بالإشعارات — فعّلها من إعدادات المتصفح');settUI()});
 /* --- 4) واجهة التحميل --- */
 (function(){const L=$('load0');if(!L)return;window._bootStop=1;const t0=performance.now(),D=500,a0=window._bootP||0,tips=['جارٍ تجهيز القاعدة...','تحميل الوحدات والدبابات...','تجهيز الطائرات الحربية...','الاتصال بخريطة الحرب...'];
- const tick=()=>{const a=Math.min(1,a0+(1-a0)*(performance.now()-t0)/D);$('ldb').style.width=(a*100)+'%';$('ldp').textContent=Math.round(a*100)+'%';$('ldt').textContent=tips[Math.min(tips.length-1,Math.floor(a*tips.length))];
+ const tick=()=>{let a=Math.min(1,a0+(1-a0)*(performance.now()-t0)/D);if(a>=1&&window._gameSettled&&!window._gameSettled())a=.99;$('ldb').style.width=(a*100)+'%';$('ldp').textContent=Math.round(a*100)+'%';$('ldt').textContent=tips[Math.min(tips.length-1,Math.floor(a*tips.length))];
   if(a<1)requestAnimationFrame(tick);else ldDone()};tick()})();
 document.head.insertAdjacentHTML('beforeend',`<style>
 .rpb{width:100%;padding:9px;border-radius:10px;border:1px solid #ff9a8a;background:linear-gradient(#8a2a20,#4a1410);color:#fff;font-family:inherit;font-weight:bold}.rpb:disabled{opacity:.7;background:#2a3a2a;border-color:#6a8}
@@ -8615,7 +8615,7 @@ bake=(function(p){return function(){try{return p.apply(this,arguments)}finally{_
  _bakeQ()})();
 ;/* ===== v392: تقرير وقت الفتح يظهر بعد 3 دقائق (أول 3 مرات) ===== */
 (function(){const G=window._dg;if(!G)return;G.ready=Math.round(performance.now()/100)/10;const b0=bake;bake=function(){const a=performance.now();try{return b0.apply(this,arguments)}finally{G.bk.push(Math.round(performance.now()-a))}};
- let k=0;try{k=+localStorage.getItem('dg392')||0}catch(e){}if(k>=3)return;
+ let k=0;try{k=+localStorage.getItem('dg392')||0}catch(e){}if(k>=3||!/[?&]dbg=1/.test(location.search))return;
  setTimeout(()=>{try{localStorage.setItem('dg392',k+1)}catch(e){}const fz=G.fz.slice().sort((a,b)=>b[1]-a[1]),tot=G.fz.reduce((s,x)=>s+x[1],0);
   const d=document.createElement('div');d.style.cssText='position:fixed;left:6px;right:6px;top:30%;z-index:2147483646;background:#0b2440f2;color:#fff;font:13px monospace;padding:10px;border:2px solid #ffd34d;border-radius:10px;direction:ltr;text-align:left;white-space:pre-wrap';
   d.textContent='⏱ REPORT (screenshot me)\nready: '+G.ready+'s\nfreezes: '+G.fz.length+'  total: '+(tot/1000).toFixed(1)+'s\ntop: '+fz.slice(0,6).map(x=>x[0]+'s→'+(x[1]/1000).toFixed(1)+'s').join('  ')+'\nbakes: '+G.bk.length+' ['+G.bk.slice(0,8).join(',')+']ms\nmem: '+(performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6)+'MB':'?')+'  dpr:'+(typeof dpr!='undefined'?dpr:'?')+'  '+navigator.userAgent.replace(/.*Android/,'Android').slice(0,60)+'\n(tap to close)';
@@ -8658,9 +8658,38 @@ bake=(function(p){return function(){try{return p.apply(this,arguments)}finally{_
    x.save();x.imageSmoothingQuality='high';x.clearRect(X0,Y0,X1-X0,Y1-Y0);x.drawImage(bg,X0/f,Y0/f,(X1-X0)/f,(Y1-Y0)/f,X0,Y0,X1-X0,Y1-Y0);x.restore()}}catch(e){}}};
  /* أي إعادة رسم بعد الرسمة الأولى تصير على شرائح صغيرة خفيفة بدل رسمة وحدة ثقيلة */
  bakeProgressive=function(skip){const id=++_bkProg,N=20,H=2000/N;let k=0;const step=()=>{if(id!==_bkProg)return;const r=[0,Math.floor(k*H),3400,Math.ceil(H)+1];if(!(skip&&r[1]>=skip[1]&&r[1]+r[3]<=skip[1]+skip[3]))bakeRegion(r);if(++k<N)setTimeout(step,40)};setTimeout(step,60)};
- let firstDone=false;const q1=_bakeQ;
+ let firstDone=true;const q1=_bakeQ;
  _bakeQ=function(){if(!firstDone){firstDone=true;return q1.apply(this,arguments)}
-  if(_bakeQ._t)return;_bakeQ._t=setTimeout(()=>{_bakeQ._t=0;if(_landRgn&&performance.now()<_landBuyT){bakeRegion(_landRgn);bakeProgressive(_landRgn)}else bakeProgressive()},120)};
+  if(_bakeQ._t)return;_bakeQ._t=setTimeout(()=>{_bakeQ._t=0;if(_landRgn&&performance.now()<_landBuyT){landBake(_landRgn)}else bakeProgressive()},120)};
+ /* شراء أرض: نعيد رسم منطقة الأرض وما حولها فقط، على 4 قطع */
+ function landBake(r){const P=320,x0=Math.max(0,r[0]-P),y0=Math.max(0,r[1]-P),x1=Math.min(3400,r[0]+r[2]+P),y1=Math.min(2000,r[1]+r[3]+P),N=4,H=(y1-y0)/N;const id=++_bkProg;let k=0;
+  const step=()=>{if(id!==_bkProg)return;bakeRegion([x0,Math.floor(y0+k*H),x1-x0,Math.ceil(H)+1]);if(++k<N)setTimeout(step,40)};step()}
+})();
+
+;/* ===== v394: شاشة التحميل ما تختفي إلا بعد ما تخلص رسمة الأرض وتستقر اللعبة ===== */
+(function(){window._lastBake=0;const b0=bake;bake=function(){try{return b0.apply(this,arguments)}finally{window._lastBake=performance.now()}};
+ const T0=performance.now();window._gameSettled=function(){const n=performance.now();if(n-T0>25000)return true;return window._lastBake>0&&n-window._lastBake>1200&&!_bakeQ._t&&!(window._imgPend>0)&&(typeof BIMG=='undefined'||Object.values(BIMG).every(o=>!o||!o.ok||o._enh))};
+ try{document.querySelectorAll('img').forEach(im=>{if(im.decode)im.decode().catch(()=>{})})}catch(e){}})();
+;/* ===== v395: دخول Google داخل تطبيق قوقل بلي (بالتحويل بدل النافذة المنبثقة) + إخفاء زر حفظ الآن ===== */
+(function(){
+ const inApp=()=>/^android-app:/.test(document.referrer||'')||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||/workers\.dev$/.test(location.hostname);
+ /* إذا السيرفر الوسيط يمرر صفحات الدخول، نخلي الدخول على نفس الدومين (يتفادى حظر المتصفح) */
+ try{if(/workers\.dev$/.test(location.hostname))fetch('/__/auth/handler.js',{cache:'no-store'}).then(r=>{if(r.ok&&/javascript/.test(r.headers.get('content-type')||''))FB_CFG.authDomain=location.hostname}).catch(()=>{})}catch(e){}
+ try{if(localStorage.getItem('gRedir')==='switch')window._cloudSwitch=1}catch(e){}
+ const g0=cloudGoogle;
+ cloudGoogle=async function(){if(!inApp())return g0.apply(this,arguments);
+  if(!CLOUD.ok)return toast('⚠️ لا يوجد اتصال بالسيرفر');const auth=firebase.auth(),prov=new firebase.auth.GoogleAuthProvider();
+  try{try{await cloudUp(true)}catch(e){}
+   if(auth.currentUser&&auth.currentUser.isAnonymous){localStorage.setItem('gRedir','link');await auth.currentUser.linkWithRedirect(prov)}
+   else{localStorage.setItem('gRedir','switch');await auth.signInWithRedirect(prov)}}
+  catch(e){localStorage.removeItem('gRedir');toast('⚠️ تعذّر فتح تسجيل Google: '+(e.code||e.message))}};
+ /* بعد الرجوع من صفحة قوقل */
+ let done=0;const iv=setInterval(async()=>{if(done||!CLOUD.ok||!window.firebase||!firebase.apps||!firebase.apps.length)return;done=1;clearInterval(iv);
+  let mode=null;try{mode=localStorage.getItem('gRedir')}catch(e){}if(!mode)return;localStorage.removeItem('gRedir');const auth=firebase.auth();
+  try{const r=await auth.getRedirectResult();if(r&&r.user){toast(mode=='link'?'✅ تم ربط حسابك بـ Google — تقدمك محفوظ':'✅ تم الدخول بحساب Google');try{await cloudUp(true)}catch(e){}cloudUI()}}
+  catch(e){if(e.code=='auth/credential-already-in-use'&&e.credential){if(confirm('هذا الحساب مرتبط بتقدّم محفوظ سابقاً. هل تريد تحميله؟ (سيُستبدل التقدم الحالي على هذا الجهاز)')){window._cloudSwitch=1;try{await auth.signInWithCredential(e.credential)}catch(x){toast('⚠️ '+(x.code||x.message))}}}
+   else toast('⚠️ تعذّر تسجيل Google: '+(e.code||e.message))}},400);
+ document.head.insertAdjacentHTML('beforeend','<style>#sett [data-cl="up"]{display:none!important}#sett .cl2:not(:has(button:not([data-cl="up"]))){display:none!important}</style>');
 })();
 ;hud();checkQ();requestAnimationFrame(frame);
 
