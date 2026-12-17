@@ -8686,7 +8686,7 @@ bake=(function(p){return function(){try{return p.apply(this,arguments)}finally{_
  /* بعد الرجوع من صفحة قوقل */
  let done=0;const iv=setInterval(async()=>{if(done||!CLOUD.ok||!window.firebase||!firebase.apps||!firebase.apps.length)return;done=1;clearInterval(iv);
   let mode=null;try{mode=localStorage.getItem('gRedir')}catch(e){}if(!mode)return;localStorage.removeItem('gRedir');const auth=firebase.auth();
-  try{const r=await auth.getRedirectResult();if(r&&r.user){toast(mode=='link'?'✅ تم ربط حسابك بـ Google — تقدمك محفوظ':'✅ تم الدخول بحساب Google');try{await cloudUp(true)}catch(e){}cloudUI()}}
+  try{const r=await auth.getRedirectResult();if(r&&r.user){toast(mode=='link'?'✅ تم ربط حسابك بـ Google — تقدمك محفوظ':'✅ تم الدخول بحساب Google — جاري تحميل قاعدتك');if(mode=='link'){try{await cloudUp(true)}catch(e){}}cloudUI()}}
   catch(e){let cred=e.credential;try{if(!cred)cred=firebase.auth.GoogleAuthProvider.credentialFromError(e)}catch(x){}
    if(cred&&/credential-already-in-use|email-already-in-use|account-exists/.test(e.code||'')){
     if(confirm('حساب Google هذا عليه قاعدة محفوظة من قبل.\nتبي ترجع لها؟ (التقدم الحالي في هذا الجهاز بيُستبدل بها)')){window._cloudSwitch=1;
@@ -8695,6 +8695,22 @@ bake=(function(p){return function(){try{return p.apply(this,arguments)}finally{_
    else alert('تعذّر تسجيل Google: '+(e.code||e.message))}},400);
  document.head.insertAdjacentHTML('beforeend','<style>#sett [data-cl="up"]{display:none!important}#sett .cl2:not(:has(button:not([data-cl="up"]))){display:none!important}</style>');
 })();
+;/* ===== v396: الواجهة تتطابق مع طول الشاشة الفعلي (عشان أزرار تحت ما تنقص) ===== */
+(function(){function fit(){try{if(typeof ROT!=='undefined'&&ROT)return;const w=document.getElementById('wrap');if(!w)return;
+ const vh=(window.visualViewport&&visualViewport.height)||document.documentElement.clientHeight;const top=Math.max(0,w.getBoundingClientRect().top+(window.scrollY||0));
+ const h=Math.round(vh-top);if(h>200&&Math.abs((parseFloat(w.style.height)||0)-h)>1){w.style.setProperty('height',h+'px','important');try{window.scrollTo(0,0)}catch(e){}try{resize()}catch(e){}}}catch(e){}}
+ ['resize','orientationchange','pageshow','focus'].forEach(ev=>window.addEventListener(ev,()=>setTimeout(fit,120)));
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(fit,120));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fit,200)});
+ setTimeout(fit,300);setTimeout(fit,1500);setInterval(fit,3000)})();
+;/* ===== v396: زر Google يسألك: ترجع قاعدة قديمة ولا تربط تقدمك الحالي ===== */
+(function(){const g1=cloudGoogle;cloudGoogle=async function(){try{const a=firebase.auth();if(a.currentUser&&a.currentUser.isAnonymous&&/^android-app:|/.test('')){
+  const back=confirm('عندك قاعدة محفوظة من قبل على حساب Google وتبي ترجعها؟\n\nموافق = رجّع قاعدتي القديمة\nإلغاء = اربط تقدمي الحالي بحساب Google');
+  if(back){try{await cloudUp(true)}catch(e){}localStorage.setItem('gRedir','switch');window._cloudSwitch=1;
+   const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+   if(/workers\.dev$/.test(location.hostname)||/^android-app:/.test(document.referrer||'')||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))return a.signInWithRedirect(prov);
+   try{await a.signInWithPopup(prov)}catch(e){if(e.code!='auth/popup-closed-by-user')alert('تعذّر الدخول: '+(e.code||e.message))}return}}}catch(e){}
+ return g1.apply(this,arguments)}})();
 ;hud();checkQ();requestAnimationFrame(frame);
 
 
