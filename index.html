@@ -8671,12 +8671,19 @@ bake=(function(p){return function(){try{return p.apply(this,arguments)}finally{_
  try{document.querySelectorAll('img').forEach(im=>{if(im.decode)im.decode().catch(()=>{})})}catch(e){}})();
 ;/* ===== v395: دخول Google داخل تطبيق قوقل بلي (بالتحويل بدل النافذة المنبثقة) + إخفاء زر حفظ الآن ===== */
 (function(){
- const inApp=()=>/^android-app:/.test(document.referrer||'')||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||/workers\.dev$/.test(location.hostname);
+ try{if(/^android-app:/.test(document.referrer||''))localStorage.setItem('isTWA','1')}catch(e){}
+ const inApp=()=>/^android-app:/.test(document.referrer||'')||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||(()=>{try{return localStorage.getItem('isTWA')==='1'}catch(e){return false}})();
+ /* متصفح داخل تطبيق ثاني (سناب/واتساب/انستقرام...) — قوقل ما يسمح بالدخول منه */
+ const inWebView=()=>{const u=navigator.userAgent||'';return !inApp()&&(/; wv\)/.test(u)||/FBAN|FBAV|Instagram|Snapchat|Line\/|MicroMessenger|TikTok|musical_ly|Twitter/i.test(u))};
+ function openInChrome(){const url=location.href.split('#')[0];try{location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end'}catch(e){}}
+ function wvBox(){let d=document.getElementById('wvb');if(!d){document.body.insertAdjacentHTML('beforeend',`<div id="wvb" style="position:fixed;inset:0;z-index:9999;background:#000c;display:flex;align-items:center;justify-content:center;direction:rtl;font-family:inherit"><div style="width:min(92vw,360px);background:#14202e;border:2px solid #4aa8ff;border-radius:16px;padding:18px;color:#e8f2ff;text-align:center"><div style="font-size:40px">🌐</div><b style="font-size:17px;color:#ffd866">افتح اللعبة في Chrome</b><p style="font-size:13.5px;line-height:1.7">فاتح اللعبة من داخل تطبيق ثاني، وقوقل ما يسمح بتسجيل الدخول من هنا.<br>افتحها في متصفح Chrome أو نزّل اللعبة من Google Play.</p><button id="wvgo" style="width:100%;padding:11px;border-radius:10px;border:0;background:#2a8f1f;color:#fff;font:inherit;font-weight:900;font-size:15px;margin:4px 0">فتح في Chrome</button><button id="wvcp" style="width:100%;padding:9px;border-radius:10px;border:1px solid #4aa8ff;background:none;color:#cfe6ff;font:inherit;margin:4px 0">📋 نسخ الرابط</button><button id="wvx" style="width:100%;padding:8px;border:0;background:none;color:#9ab;font:inherit">إغلاق</button></div></div>`);d=document.getElementById('wvb');
+  document.getElementById('wvgo').onclick=openInChrome;document.getElementById('wvx').onclick=()=>d.remove();document.getElementById('wvcp').onclick=()=>{try{navigator.clipboard.writeText(location.href.split('#')[0]);toast('✅ تم نسخ الرابط — الصقه في Chrome')}catch(e){}}}}
+ window._wvBox=wvBox;
  /* إذا السيرفر الوسيط يمرر صفحات الدخول، نخلي الدخول على نفس الدومين (يتفادى حظر المتصفح) */
  try{if(/workers\.dev$/.test(location.hostname))fetch('/__/auth/handler.js',{cache:'no-store'}).then(r=>{if(r.ok&&/javascript/.test(r.headers.get('content-type')||''))FB_CFG.authDomain=location.hostname}).catch(()=>{})}catch(e){}
  try{if(localStorage.getItem('gRedir')==='switch')window._cloudSwitch=1}catch(e){}
  const g0=cloudGoogle;
- cloudGoogle=async function(){if(!inApp())return g0.apply(this,arguments);
+ cloudGoogle=async function(){if(inWebView())return wvBox();if(!inApp())return g0.apply(this,arguments);
   if(!CLOUD.ok)return toast('⚠️ لا يوجد اتصال بالسيرفر');const auth=firebase.auth(),prov=new firebase.auth.GoogleAuthProvider();
   try{try{await cloudUp(true)}catch(e){}
    if(auth.currentUser&&auth.currentUser.isAnonymous){localStorage.setItem('gRedir','link');await auth.currentUser.linkWithRedirect(prov)}
@@ -8709,6 +8716,7 @@ bake=(function(p){return function(){try{return p.apply(this,arguments)}finally{_
  const M=document.getElementById('gch');
  M.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b&&e.target!==M)return;M.style.display='none';const k=b?b.dataset.g:'x';if(k=='x')return;
   if(k=='link')return g1();
+  if(window._wvBox&&!/^android-app:/.test(document.referrer||'')&&localStorage.getItem('isTWA')!=='1'&&(/; wv\)/.test(navigator.userAgent)||/FBAN|FBAV|Instagram|Snapchat|Line\/|MicroMessenger|TikTok|musical_ly|Twitter/i.test(navigator.userAgent)))return _wvBox();
   /* رجوع: نفتح نافذة Google فوراً (لازم مباشرة بعد الضغطة) */
   const a=firebase.auth(),prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});window._cloudSwitch=1;
   a.signInWithPopup(prov).then(()=>toast('☁️ جاري تحميل قاعدتك...')).catch(err=>{if(err.code=='auth/popup-blocked'||err.code=='auth/operation-not-supported-in-this-environment'){try{localStorage.setItem('gRedir','switch')}catch(x){}a.signInWithRedirect(prov)}else if(err.code!='auth/popup-closed-by-user'&&err.code!='auth/cancelled-popup-request'){window._cloudSwitch=0;alert('تعذّر الدخول: '+(err.code||err.message))}})});
@@ -9064,6 +9072,89 @@ try{Object.assign(EN,{'قاعدتنا':'Our base','قاعدة العدو':'Enemy
  function pump(){if(busy||typeof BIMG=='undefined')return;for(const k in BIMG){const o=BIMG[k];if(o&&o.ok&&o.img&&o._enh&&o._sh!==o.img&&!q.includes(o))q.push(o)}
   if(!q.length)return;busy=1;const step=()=>{const o=q.shift();if(o&&o.img&&o._sh!==o.img){const c=sharp(o.img);if(c){o.img=c}o._sh=o.img}if(q.length)setTimeout(step,30);else{busy=0;try{_bakeQ()}catch(e){}}};setTimeout(step,30)}
  setInterval(pump,1500);setTimeout(pump,2500);
+})();
+;/* ===== v409: متصفحات التطبيقات (سناب/انستقرام/تيك توك..) ما تدعم دخول Google — نطلب الفتح في Chrome ===== */
+(function(){
+ const ua=navigator.userAgent||'';
+ const iab=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|Bytedance|Twitter|Line\/|MicroMessenger|; wv\)/i.test(ua);
+ window._iab=iab;if(!iab)return;
+ const and=/Android/i.test(ua),url=location.href.split('#')[0];
+ document.head.insertAdjacentHTML('beforeend','<style>#iabM{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:#000b;direction:rtl}#iabM .b{width:min(88vw,360px);background:linear-gradient(#1c2c40,#0e1826);border:2px solid #4aa8ff;border-radius:16px;padding:18px;color:#e8f1fb;text-align:center;font-size:14px;line-height:1.7}#iabM b{display:block;font-size:18px;color:#ffd866;margin-bottom:6px}#iabM a,#iabM button{display:block;width:100%;margin-top:10px;padding:11px;border-radius:12px;border:0;font:inherit;font-weight:900;font-size:15px;text-decoration:none}#iabM a{background:linear-gradient(#4cb8ff,#1468d6);color:#fff}#iabM button{background:#ffffff18;color:#fff}</style>');
+ document.body.insertAdjacentHTML('beforeend','<div id="iabM"><div class="b"><b>⚠️ افتح اللعبة في '+(and?'Chrome':'Safari')+'</b>فاتح اللعبة من داخل تطبيق ثاني (سناب أو انستقرام أو غيره)، وقوقل ما تسمح بتسجيل الدخول من داخله.<br>'+(and?'اضغط الزر تحت تنفتح اللعبة في Chrome، أو حمّل اللعبة من قوقل بلي.':'اضغط ⋯ فوق واختر «فتح في Safari»، وبعدها سجّل دخول.')+(and?'<a id="iabGo" href="intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end">🌐 افتح في Chrome</a>':'')+'<button id="iabX">حسناً</button></div></div>');
+ const M=document.getElementById('iabM');document.getElementById('iabX').onclick=()=>{M.style.display='none'};
+ window.iabWarn=()=>{M.style.display='flex'};
+ const cg=cloudGoogle;cloudGoogle=function(){iabWarn()};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#gch [data-g]');if(b&&b.dataset.g!='x'){e.stopImmediatePropagation();e.preventDefault();const g=document.getElementById('gch');if(g)g.style.display='none';iabWarn()}},true);
+})();
+;/* ===== v409: متصفح داخل تطبيق ثاني — نطلب فتح Chrome بدل خطأ قوقل ===== */
+try{cloudGoogle=(function(prev){return function(){const u=navigator.userAgent||'';let twa=/^android-app:/.test(document.referrer||'');try{twa=twa||localStorage.getItem('isTWA')==='1'}catch(e){}
+ if(!twa&&window._wvBox&&(/; wv\)/.test(u)||/FBAN|FBAV|Instagram|Snapchat|Line\/|MicroMessenger|TikTok|musical_ly|Twitter/i.test(u)))return _wvBox();return prev.apply(this,arguments)}})(cloudGoogle)}catch(e){}
+;/* ===== v410: مزامنة النزاع عبر cqev (بدل pub) + رمز مزامنة للمقارنة ===== */
+(function(){
+ const on=()=>{try{return !!(window.CLOUD&&CLOUD.ok&&CLOUD.db&&CLOUD.user&&CLOUD.user.uid)}catch(e){return false}};
+ const enc=e=>e.o?[e.t,e.k,0,0,'o'].join(','):[e.t,e.k,e.ok?1:0,e.fl|0].join(',');
+ let Q=[],qn=0,lastPush='',lastG='',syncT=0;
+ async function pushQ(force){try{if(!on()||!S.cq||!S.bat||!cqActive())return;const c=S.cq,e=(c.ev||[]).filter(x=>x.t>=c.wk).slice(-200).map(enc),sig=c.wk+'|'+e.join(';');if(!force&&sig===lastPush)return;
+  await CLOUD.db.collection('cqev').doc(c.wk+'_'+CLOUD.user.uid).set({w:c.wk,b:S.bat.n,n:String(S.name||'القائد').slice(0,14),e,t:Date.now()});lastPush=sig}catch(e){console.warn('cqpush',e)}}
+ async function pullQ(){try{if(!on()||!S.cq||!cqActive())return;const c=S.cq,G=(window.cqGroup&&cqGroup())||[];
+  const q=await CLOUD.db.collection('cqev').where('w','==',c.wk).limit(500).get();const R=[];let n=0;
+  q.forEach(d=>{const x=d.data(),u=d.id.split('_').slice(1).join('_');if(!x||u===CLOUD.user.uid||!G.includes(x.b)||!Array.isArray(x.e))return;n++;
+   x.e.forEach(a=>{a=String(a).split(',');if(a.length>=4)R.push({t:+a[0],k:a[1]|0,ok:+a[2]?1:0,fl:Math.min(99,a[3]|0),o:a[4]=='o'?1:0,u,n:String(x.n||'لاعب').slice(0,14),b:x.b,_q:1})})});
+  qn=n;syncT=Date.now();const s1=R.map(e=>e.u+e.t).sort().join(),s0=Q.map(e=>e.u+e.t).sort().join();if(s1!==s0){Q=R;try{cqForce()}catch(e){}cqSim();if($('cnq').style.display=='block')cqUI(true);try{cqRefresh()}catch(e){}}}catch(e){console.warn('cqpull2',e)}}
+ /* دمج أحداث cqev مع أي أحداث قديمة من pub قبل الحساب */
+ cqSim=(function(prev){return function(){try{const c=S.cq;if(c){const old=(c.rev2||[]).filter(e=>!e._q),seen=new Set(),M=[];old.concat(Q).forEach(e=>{const k=e.u+'|'+e.t+'|'+e.k;if(!seen.has(k)){seen.add(k);M.push(e)}});c.rev2=M;
+   const g=((window.cqGroup&&cqGroup())||[]).join(',');if(g!==lastG){lastG=g;try{cqForce()}catch(e){}}}}catch(e){}return prev.apply(this,arguments)}})(cqSim);
+ /* بعد كل معركة نزاع نرسل فوراً */
+ endB2=(function(prev){return function(){const k=B2&&B2.cq;const r=prev.apply(this,arguments);if(k!=null)setTimeout(()=>pushQ(true),800);return r}})(endB2);
+ setInterval(()=>{pushQ();pullQ()},15000);setTimeout(()=>{pushQ(true);pullQ()},5000);
+ show=(function(prev){return function(n){const r=prev.apply(this,arguments);if(n=='cnq'){pullQ()}return r}})(show);
+ /* رمز المزامنة: لو نفس الرمز عندك وعند صاحبك = تشوفون نفس الخريطة */
+ window.cqCode=function(){try{const c=S.cq;if(!c||!c.own)return '----';const G=((window.cqGroup&&cqGroup())||[]).join(',');const own=c.own.map(o=>o<0?'-':c.tr[o]?c.tr[o].n:'?').join('|');let h=2166136261;for(const ch of G+'#'+own){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(16).slice(-4).toUpperCase()}catch(e){return '----'}};
+ cqUI=(function(prev){return function(){const r=prev.apply(this,arguments);try{const p=$('cnq'),st=p&&p.querySelector('.cqst');if(st&&!p.querySelector('.cqsync')){st.insertAdjacentHTML('afterend',`<div class="cqsync" style="margin:4px 8px;padding:5px 10px;border-radius:8px;background:#0b2238;border:1px solid #2f6aa0;color:#bfe0ff;font-size:12px;display:flex;justify-content:space-between;direction:rtl"><span>🔗 رمز المزامنة: <b style="color:#ffd866;letter-spacing:1px">${cqCode()}</b></span><span>${on()?'🟢 متصل · '+qn+' لاعب آخر':'🔴 غير متصل بالسحابة'}</span></div>`)}}catch(e){}return r}})(cqUI);
+})();
+;/* ===== v410b: كل العشوائية في النزاع صارت ثابتة (نفس النتيجة عند كل أعضاء الكتيبة) ===== */
+(function(){
+ const H=str=>{let h=2166136261;for(const ch of String(str)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+ const RNG=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ let depth=0;const R0=Math.random;
+ function seeded(key,fn,self,args){if(depth)return fn.apply(self,args);depth++;Math.random=RNG(H(key));try{return fn.apply(self,args)}finally{Math.random=R0;depth--}}
+ const base=()=>{try{return cqBase()+'|'+((window.cqGroup&&cqGroup())||[]).join(',')+'|'+cqRound()}catch(e){return 'x'}};
+ cqInit=(function(p){return function(){return seeded('init|'+base(),p,this,arguments)}})(cqInit);
+ cqSim=(function(p){return function(){return seeded('sim|'+base(),p,this,arguments)}})(cqSim);
+ try{cqArmy=(function(p){return function(k){return seeded('army|'+base()+'|'+k,p,this,arguments)}})(cqArmy)}catch(e){}
+ /* نعيد الحساب من جديد بالقيم الثابتة */
+ try{if(S.cq){S.cq.gf=null;S.cq.disp=null;cqForce();cqSim()}}catch(e){}
+})();
+;/* ===== v411: النزاع وحرب الكتائب لازم اتصال بالسيرفر + اتصال أسهل (إعادة محاولة تلقائية وزر اتصال) ===== */
+(function(){
+ const isOn=()=>{try{return !!(CLOUD.ok&&CLOUD.user&&CLOUD.db)}catch(e){return false}};window.isOnSrv=isOn;
+ let busy=null;
+ async function retry(){if(isOn())return true;if(busy)return busy;busy=(async()=>{try{
+   if(!window.firebase||!firebase.initializeApp){await cloudInit()}
+   else if(!firebase.apps||!firebase.apps.length){await cloudInit()}
+   else{CLOUD.db=CLOUD.db||firebase.firestore();CLOUD.ok=true;const a=firebase.auth();if(a.currentUser)CLOUD.user=a.currentUser;else{try{await a.signInAnonymously()}catch(e){CLOUD.err=e.code||e.message}}}
+   for(let i=0;i<20&&!isOn();i++)await new Promise(r=>setTimeout(r,500));
+  }catch(e){CLOUD.err=e.code||e.message||'offline'}try{cloudUI()}catch(e){}const ok=isOn();busy=null;return ok})();return busy}
+ window.srvRetry=retry;
+ /* إعادة المحاولة تلقائياً */
+ setInterval(()=>{if(!isOn()&&navigator.onLine!==false&&!document.hidden)retry()},20000);
+ addEventListener('online',()=>setTimeout(retry,800));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!isOn())retry()});
+ /* نافذة الاتصال */
+ function why(){if(navigator.onLine===false)return 'النت مقطوع عندك — شغّل الواي فاي أو البيانات.';const e=String(CLOUD.err||'');if(/offline|load/.test(e))return 'تعذّر تحميل ملفات السيرفر — تأكد من النت وجرب مرة ثانية.';if(/admin-restricted|operation-not-allowed/.test(e))return 'دخول الضيف موقّف في إعدادات Firebase.';if(/network/.test(e))return 'الشبكة ضعيفة — جرب مرة ثانية.';return 'جاري الاتصال... إذا طوّل اضغط «اتصال الآن».'}
+ function netBox(name,then){let d=document.getElementById('netb');if(d)d.remove();document.body.insertAdjacentHTML('beforeend',`<div id="netb" style="position:fixed;inset:0;z-index:9998;background:#000b;display:flex;align-items:center;justify-content:center;direction:rtl"><div style="width:min(92vw,360px);background:linear-gradient(#162232,#0c141f);border:2px solid #e0533f;border-radius:16px;padding:18px;color:#e8f2ff;text-align:center;box-shadow:0 0 30px #e0533f55"><div style="font-size:42px">📡</div><b style="font-size:18px;color:#ff8a7a">🔴 غير متصل بالسيرفر</b><p style="font-size:14px;line-height:1.7;margin:8px 0">${name} يحتاج اتصال بالسيرفر عشان تشوف نفس الشي اللي يشوفه أعضاء كتيبتك.</p><p id="netw" style="font-size:12.5px;color:#ffd866;min-height:18px">${why()}</p><button id="netgo" style="width:100%;padding:12px;border-radius:11px;border:0;background:linear-gradient(#3fbf2a,#1f7f12);color:#fff;font:inherit;font-weight:900;font-size:16px;margin:6px 0">🔄 اتصال الآن</button><button id="netx" style="width:100%;padding:8px;border:0;background:none;color:#9ab;font:inherit">إغلاق</button></div></div>`);
+  d=document.getElementById('netb');document.getElementById('netx').onclick=()=>d.remove();
+  const go=document.getElementById('netgo');go.onclick=async()=>{go.disabled=true;go.textContent='⏳ جاري الاتصال...';const ok=await retry();if(ok){d.remove();toast('🟢 تم الاتصال بالسيرفر');try{then&&then()}catch(e){}}else{go.disabled=false;go.textContent='🔄 حاول مرة ثانية';document.getElementById('netw').textContent=why()}};
+  if(navigator.onLine!==false)go.onclick()}
+ window.netBox=netBox;
+ /* قفل النزاع */
+ show=(function(prev){return function(n){if(n=='cnq'&&!isOn()&&!window.VISIT){netBox('النزاع',()=>show('cnq'));return}return prev.apply(this,arguments)}})(show);
+ try{cqOpen=(function(prev){return function(){if(!isOn()){const a=arguments;netBox('النزاع',()=>cqOpen.apply(null,a));return}return prev.apply(this,arguments)}})(cqOpen)}catch(e){}
+ /* قفل حرب الكتائب */
+ warHTML=(function(prev){return function(){if(!isOn())return `<div style="margin:16px 10px;padding:18px;border-radius:14px;background:#1a1414;border:2px solid #e0533f;text-align:center;color:#fde"><div style="font-size:40px">📡</div><b style="color:#ff8a7a;font-size:17px">🔴 غير متصل بالسيرفر</b><p style="font-size:13.5px;line-height:1.7">حرب الكتائب تحتاج اتصال بالسيرفر عشان تشوف نفس الحرب اللي يشوفها أعضاء كتيبتك.</p><button data-netgo="1" style="width:100%;padding:12px;border-radius:11px;border:0;background:linear-gradient(#3fbf2a,#1f7f12);color:#fff;font:inherit;font-weight:900;font-size:16px">🔄 اتصال الآن</button></div>`;return prev.apply(this,arguments)}})(warHTML);
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-netgo],[data-plgo]');if(!t)return;if(t.dataset.netgo||!isOn()){e.stopImmediatePropagation();e.preventDefault();netBox('حرب الكتائب',()=>{try{batUI()}catch(x){}})}},true);
+ /* لما يرجع الاتصال نحدّث شاشة الكتيبة */
+ let was=isOn();setInterval(()=>{const n=isOn();if(n&&!was){try{if($('bat').style.display=='block'&&btab=='war')batUI()}catch(e){}}was=n},2000);
 })();
 ;hud();checkQ();requestAnimationFrame(frame);
 
