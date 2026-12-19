@@ -4274,7 +4274,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 
 /* v130: PWA */
-try{if('serviceWorker' in navigator&&location.protocol=='https:'&&/workers\.dev|arab/i.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol=='https:'&&/workers\.dev|arab/i.test(location.host))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{})}catch(e){}
 /* ===== v131: ملاءمة شاشة التطبيق (TWA ملء الشاشة) + زر رجوع للمكافآت اليومية ===== */
 document.head.insertAdjacentHTML('beforeend',`<style>
 html,body{height:100%;overflow:hidden}
@@ -7427,7 +7427,7 @@ document.head.insertAdjacentHTML('beforeend','<style>#msn .oi2{color:#ffb070;fon
   return mine.concat(o,[Object.assign({},CQ_SF)]).map(t=>Object.assign(t,{f:0,rg:0,p:0}))};
  cqBotAtk=function(){return null};
  
- const myId=()=>(window.CLOUD&&CLOUD.user&&CLOUD.user.uid)||'me';
+ const myId=()=>((typeof CLOUD!='undefined')&&CLOUD.user&&CLOUD.user.uid)||'me';
  const memN=(t,ai)=>t.me?15:t.sf?8:12+Math.floor(rnd(t.n.length*3+ai)*9);
  const memA=(t,j)=>.25+rnd(t.n.length*11+j*5.3)*1.1;
  const mName=(t,j)=>t.me?memb({n:t.n},j+1).n:memb({n:t.n},j).n;
@@ -7543,12 +7543,16 @@ endB2=(function(prev){return function(w){const cq=B2&&B2.cq!=null,m0=S.m,d0=S.md
  window.cqGroup=()=>myGroup(cqBase());
  cqTribes=function(){const G=myGroup(cqBase()),mine=S.bat?S.bat.n:null,ord=mine?[mine].concat(G.filter(n=>n!=mine)):G;
   return ord.map(n=>{const b=BT.find(x=>x.n==n)||{e:0};return {n,e:b.e,me:n==mine?1:0,f:0,rg:0,p:0}}).concat([Object.assign({},CQ_SF,{f:0,rg:0,p:0})])};
- const myId=()=>(window.CLOUD&&CLOUD.user&&CLOUD.user.uid)||'me';
+ const myId=()=>((typeof CLOUD!='undefined')&&CLOUD.user&&CLOUD.user.uid)||'me';
  const MEM=15,memA=(n,j)=>.25+rnd(n.length*11+j*5.3)*1.1,bName=(n,j)=>memb({n},j).n;
  const P=(a)=>a[Math.floor(Math.random()*a.length)];
  let talkT=0;const say=(n,tx)=>{if(Date.now()-talkT<40000)return;talkT=Date.now();cqChPush({i:0,n,t:tx})};const SAID=new Set();
  function recompute(c){const b=c.wk,end=b+CQ_N*CQ_RD,now=Math.min(Date.now(),end),TK=60000,G=myGroup(b),N=G.length+1,SF=G.length,rng=RNG(H('cq|'+b+'|'+G.join(',')));
   const mine=S.bat?G.indexOf(S.bat.n):-1;const lastMsg0=c.msgT||0;
+  /* v415: كل بوت يهاجم 5 هجمات بالجولة بس، و90% من البوتات يشاركون (القوات الخاصة 30%) — جدول ثابت عند كل اللاعبين */
+  const SCH={},WIN=Math.max(2,Math.floor((CQ_RD-3600000)/TK));const schedFor=r=>{if(SCH[r])return SCH[r];const A=[],r0=b+(r-1)*CQ_RD;
+   for(let bi=0;bi<N;bi++){const isSF=bi==SF,M=isSF?8:MEM,act=isSF?.3:.9;for(let j=0;j<M;j++){if((H(b+'|a|'+r+'|'+bi+'|'+j)%1000)/1000>=act)continue;for(let a=0;a<5;a++)A.push({t:r0+TK*(1+H(b+'|t|'+r+'|'+bi+'|'+j+'|'+a)%(WIN-1)),bi,j,a})}}
+   A.sort((x,y)=>x.t-y.t||x.bi-y.bi||x.j-y.j||x.a-y.a);return SCH[r]=A};
   const own=CQ_XY.map(()=>-1),gm=CQ_XY.map(()=>.45+rng()*.3),hh=CQ_XY.map(()=>({})),oh=CQ_XY.map(()=>({})),f=Array(N).fill(0),rg=Array(N).fill(0),pp=Array(N).fill(0),mf=Array.from({length:N},()=>({})),rp=Array.from({length:N},()=>({}));let my=0,disp=null;
   const rec=(k,ai,r,am)=>{const o=hh[k][r]=hh[k][r]||{};o[ai]=(o[ai]||0)+am;oh[k][r]=ai};
   const lose=(k,ai,r,am)=>{const o=hh[k][r]=hh[k][r]||{};o[ai]=(o[ai]||0)+am};
@@ -7579,8 +7583,7 @@ endB2=(function(prev){return function(w){const cq=B2&&B2.cq!=null,m0=S.m,d0=S.md
    while(ei<EV2.length&&EV2[ei].t<=t)applyEv(EV2[ei++]);
    if(r!=rd){resolve(rd,t);pay();disp=own.slice();rd=r;rg.fill(0)}
    const lv=t>lastMsg&&live(t),ld=lead();
-   if(((t-b)%CQ_RD)<CQ_RD-3600000)for(let bi=0;bi<N;bi++){const isSF=bi==SF,M=isSF?8:MEM,act=isSF?.3:.7,rate=M*CQ_AT/((CQ_RD-3600000)/TK)*act*(.6+rng()*.8);let n=Math.floor(rate)+(rng()<rate%1?1:0);const bn=isSF?'القوات الخاصة':G[bi];
-    while(n-->0){let tw=0;const W=[];for(let j=0;j<M;j++){const w=memA(bn,j);W.push(w);tw+=w}let x=rng()*tw,j=0;while(j<M-1&&x>W[j]){x-=W[j];j++}
+   for(const sa of schedFor(r)){if(sa.t<=t-TK||sa.t>t)continue;const bi=sa.bi,isSF=bi==SF,M=isSF?8:MEM,bn=isSF?'القوات الخاصة':G[bi],j=sa.j;{
      const tg=CQ_XY.map((_,i)=>i);
      const tw2=tg.map(i=>CQ_PT[i]*(own[i]==bi?.8:1)*(own[i]<0?1.3:1)*(own[i]==ld&&own[i]!=bi?1.5:1));let x2=rng()*tw2.reduce((a,v)=>a+v,0),q=0;while(q<tg.length-1&&x2>tw2[q]){x2-=tw2[q];q++}
      const s=tg[q],prev=own[s],g=gm[s]||.8,p=isSF?.2:Math.max(.15,Math.min(.55,.62-.3*g)),roll=rng(),rr=rng();
@@ -8595,7 +8598,7 @@ try{DEF.power.max=10;setInterval(()=>{if(DEF.power.max!==10)DEF.power.max=10},20
  try{menuUI()}catch(e){}
 }catch(e){console.warn('v384',e)}})();
 ;/* ===== v387: تسجيل التخزين المؤقت (sw.js) ===== */
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname)){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{});
  navigator.serviceWorker.addEventListener&&navigator.serviceWorker.addEventListener('controllerchange',()=>{})}}catch(e){}
 ;/* ===== v388: الأرض تنرسم من نسخة مصغرة جاهزة بدل الصورة الكبيرة كل إطار ===== */
 var _bgV=0;function _bgD(m,k){try{const s=Math.min(2,Math.max(.25,Math.ceil(k*4)/4));let C=_bgD.c;if(!C||_bgD.v!==_bgV||_bgD.s!==s){if(!C)C=_bgD.c=document.createElement('canvas');C.width=Math.round(1700*s);C.height=Math.round(1000*s);const x=C.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bg,0,0,C.width,C.height);_bgD.v=_bgV;_bgD.s=s}m.drawImage(C,-330,0,1700,1000)}catch(e){m.drawImage(bg,-330,0,1700,1000)}}
@@ -8683,12 +8686,18 @@ bake=(function(p){return function(){try{return p.apply(this,arguments)}finally{_
  try{if(/workers\.dev$/.test(location.hostname))fetch('/__/auth/handler.js',{cache:'no-store'}).then(r=>{if(r.ok&&/javascript/.test(r.headers.get('content-type')||''))FB_CFG.authDomain=location.hostname}).catch(()=>{})}catch(e){}
  try{if(localStorage.getItem('gRedir')==='switch')window._cloudSwitch=1}catch(e){}
  const g0=cloudGoogle;
- cloudGoogle=async function(){if(inWebView())return wvBox();if(!inApp())return g0.apply(this,arguments);
-  if(!CLOUD.ok)return toast('⚠️ لا يوجد اتصال بالسيرفر');const auth=firebase.auth(),prov=new firebase.auth.GoogleAuthProvider();
-  try{try{await cloudUp(true)}catch(e){}
-   if(auth.currentUser&&auth.currentUser.isAnonymous){localStorage.setItem('gRedir','link');await auth.currentUser.linkWithRedirect(prov)}
-   else{localStorage.setItem('gRedir','switch');await auth.signInWithRedirect(prov)}}
-  catch(e){localStorage.removeItem('gRedir');toast('⚠️ تعذّر فتح تسجيل Google: '+(e.code||e.message))}};
+ cloudGoogle=function(){if(inWebView())return wvBox();
+  if(!CLOUD.ok||!window.firebase)return toast('⚠️ لا يوجد اتصال بالسيرفر');const auth=firebase.auth(),prov=new firebase.auth.GoogleAuthProvider();try{prov.setCustomParameters({prompt:'select_account'})}catch(e){}
+  const cur=auth.currentUser,link=!!(cur&&cur.isAnonymous);
+  /* النافذة المنبثقة أولاً (مباشرة بعد الضغطة) — إعادة التوجيه تضيّع الحالة في تطبيق قوقل بلي */
+  let p;try{p=link?cur.linkWithPopup(prov):(window._cloudSwitch=1,auth.signInWithPopup(prov))}catch(e){p=Promise.reject(e)}
+  p.then(async()=>{if(link){toast('✅ تم ربط حسابك بـ Google — تقدمك محفوظ');try{await cloudUp(true)}catch(e){}}else toast('✅ تم الدخول بحساب Google — جاري تحميل قاعدتك');try{cloudUI()}catch(e){}})
+   .catch(async e=>{const c=e&&e.code||'';
+    if(c=='auth/popup-closed-by-user'||c=='auth/cancelled-popup-request'){window._cloudSwitch=0;return}
+    if(c=='auth/credential-already-in-use'||c=='auth/email-already-in-use'){let cred=e.credential;try{if(!cred)cred=firebase.auth.GoogleAuthProvider.credentialFromError(e)}catch(x){}
+     if(cred&&confirm('هذا الحساب مرتبط بقاعدة محفوظة سابقاً. تبي تحمّلها؟ (تقدّم هذا الجهاز بينستبدل)')){window._cloudSwitch=1;try{await auth.signInWithCredential(cred)}catch(x){toast('⚠️ '+(x.code||x.message))}}return}
+    if(c=='auth/popup-blocked'||c=='auth/operation-not-supported-in-this-environment'){try{localStorage.setItem('gRedir',link?'link':'switch');link?await cur.linkWithRedirect(prov):await auth.signInWithRedirect(prov)}catch(x){localStorage.removeItem('gRedir');toast('⚠️ '+(x.code||x.message))}return}
+    window._cloudSwitch=0;toast('⚠️ تعذّر تسجيل Google: '+(c||e.message)+' — جرّب الدخول بالإيميل')})};
  /* بعد الرجوع من صفحة قوقل */
  let done=0;const iv=setInterval(async()=>{if(done||!CLOUD.ok||!window.firebase||!firebase.apps||!firebase.apps.length)return;done=1;clearInterval(iv);
   let mode=null;try{mode=localStorage.getItem('gRedir')}catch(e){}if(!mode)return;localStorage.removeItem('gRedir');const auth=firebase.auth();
@@ -9091,7 +9100,7 @@ try{cloudGoogle=(function(prev){return function(){const u=navigator.userAgent||'
  if(!twa&&window._wvBox&&(/; wv\)/.test(u)||/FBAN|FBAV|Instagram|Snapchat|Line\/|MicroMessenger|TikTok|musical_ly|Twitter/i.test(u)))return _wvBox();return prev.apply(this,arguments)}})(cloudGoogle)}catch(e){}
 ;/* ===== v410: مزامنة النزاع عبر cqev (بدل pub) + رمز مزامنة للمقارنة ===== */
 (function(){
- const on=()=>{try{return !!(window.CLOUD&&CLOUD.ok&&CLOUD.db&&CLOUD.user&&CLOUD.user.uid)}catch(e){return false}};
+ const on=()=>{try{return !!((typeof CLOUD!='undefined')&&CLOUD.ok&&CLOUD.db&&CLOUD.user&&CLOUD.user.uid)}catch(e){return false}};
  const enc=e=>e.o?[e.t,e.k,0,0,'o'].join(','):[e.t,e.k,e.ok?1:0,e.fl|0].join(',');
  let Q=[],qn=0,lastPush='',lastG='',syncT=0;
  async function pushQ(force){try{if(!on()||!S.cq||!S.bat||!cqActive())return;const c=S.cq,e=(c.ev||[]).filter(x=>x.t>=c.wk).slice(-200).map(enc),sig=c.wk+'|'+e.join(';');if(!force&&sig===lastPush)return;
@@ -9155,6 +9164,52 @@ try{cloudGoogle=(function(prev){return function(){const u=navigator.userAgent||'
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-netgo],[data-plgo]');if(!t)return;if(t.dataset.netgo||!isOn()){e.stopImmediatePropagation();e.preventDefault();netBox('حرب الكتائب',()=>{try{batUI()}catch(x){}})}},true);
  /* لما يرجع الاتصال نحدّث شاشة الكتيبة */
  let was=isOn();setInterval(()=>{const n=isOn();if(n&&!was){try{if($('bat').style.display=='block'&&btab=='war')batUI()}catch(e){}}was=n},2000);
+})();
+;/* ===== v413: تحديث تلقائي — إذا نزل إصدار جديد للعبة تنعاد الصفحة مرة وحدة ===== */
+try{if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(performance.now()>25000){try{toast('🆕 نزل تحديث جديد للعبة — اقفلها وافتحها عشان يشتغل')}catch(e){}return}try{if(sessionStorage.getItem('swR'))return;sessionStorage.setItem('swR','1')}catch(e){}try{save()}catch(e){}location.reload()})}}catch(e){}
+;/* ===== v414: ألوان الكتائب في النزاع ثابتة لكل اللاعبين (حسب ترتيب المجموعة، مو حسب كتيبتك) ===== */
+(function(){
+ const BASE=CQ_COL.slice(0,7);
+ function fix(){try{const c=S.cq;if(!c||!c.tr)return;const G=(window.cqGroup&&cqGroup())||[];c.tr.forEach((t,i)=>{let k=t.sf?6:G.indexOf(t.n);if(k<0||k>5)k=i;CQ_COL[i]=BASE[k]})}catch(e){}}
+ cqSim=(function(prev){return function(){const r=prev.apply(this,arguments);fix();return r}})(cqSim);
+ fix();
+})();
+;/* ===== v415: الأعضاء (حقيقيين فوق + بوتات) مع مربع اتصال 🟩/🟥 + حضور عبر السيرفر + تقليل كلام البوتات + ألوان ثابتة ===== */
+(function(){
+ const on=()=>{try{return !!(CLOUD.ok&&CLOUD.db&&CLOUD.user&&CLOUD.user.uid)}catch(e){return false}};
+ const H=str=>{let h=2166136261;for(const ch of String(str)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+ window.GAME_V='v415';
+ /* --- الحضور: كل دقيقة نكتب إننا متصلين --- */
+ let beatT=0;async function beat(){try{if(!on()||!S.bat||document.hidden)return;beatT=Date.now();let pw=0;try{pw=myPower()}catch(e){}
+  await CLOUD.db.collection('cqev').doc('on_'+CLOUD.user.uid).set({w:'on',b:S.bat.n,n:String(S.name||'القائد').slice(0,14),lv:lvl()|0,pw:pw|0,t:Date.now()})}catch(e){console.warn('beat',e)}}
+ setInterval(beat,60000);setTimeout(beat,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
+ let RP={b:'',t:0,a:[]};
+ async function pullRP(force){try{if(!on()||!S.bat)return;if(Date.now()-beatT>55000)beat();if(!force&&RP.b==S.bat.n&&Date.now()-RP.t<30000)return;RP.t=Date.now();
+  const q=await CLOUD.db.collection('cqev').where('b','==',S.bat.n).limit(150).get();const a=[];q.forEach(d=>{const x=d.data();if(x&&x.w=='on'&&d.id!=='on_'+CLOUD.user.uid&&x.n)a.push({n:String(x.n).slice(0,14),lv:x.lv|0,pw:x.pw|0,t:+x.t||0})});
+  a.sort((x,y)=>y.t-x.t);const ch=JSON.stringify(a.map(x=>x.n+(Date.now()-x.t<150000)))!==JSON.stringify(RP.a.map(x=>x.n+(Date.now()-x.t<150000)));RP={b:S.bat.n,t:Date.now(),a};
+  if(ch&&$('bat').style.display=='block'&&btab=='mem')batUI()}catch(e){console.warn('pullRP',e)}}
+ setInterval(()=>{if($('bat').style.display=='block'&&btab=='mem')pullRP()},30000);
+ const botOn=n=>H(n+'|'+Math.floor(Date.now()/1200000))%100<40;
+ document.head.insertAdjacentHTML('beforeend',`<style>.rlm{display:none!important}
+ .mrow.mc3{position:relative}.ons{position:absolute;top:4px;left:4px;width:12px;height:12px;border-radius:3px;border:1.5px solid #0008;z-index:2}
+ .ons.g{background:#2ee05a;box-shadow:0 0 8px #2ee05a}.ons.r{background:#e0433a;box-shadow:0 0 6px #e0433a99}
+ .mrow.rl{--rc:#4fc3ff!important;background:linear-gradient(90deg,#123a5a,#0f2238)!important}.mrow.rl .rk{color:#7fd4ff!important;border-color:#7fd4ff!important}</style>`);
+ batUI=(function(prev){return function(){prev.apply(this,arguments);try{if(!S.bat||btab!='mem')return;const P=$('bat');if(!P)return;pullRP();
+   const me=P.querySelector('.mrow.me');if(!me)return;const bots=[...P.querySelectorAll('.mrow.mc3:not(.me):not(.rl)')];
+   const imgs=bots.map(r=>{const i=r.querySelector('.mav3 img');return i?i.src:''}).filter(Boolean);
+   const a=(RP.b==S.bat.n?RP.a:[]);let html='';
+   a.forEach(m=>{const live=Date.now()-m.t<150000,src=imgs.length?imgs[H(m.n)%imgs.length]:'';
+    html+=`<div class="mrow mc3 rl"><i class="ons ${live?'g':'r'}" title="${live?'متصل':'غير متصل'}"></i><div class="mav3">${src?`<img src="${src}">`:'👤'}</div><div class="mn3"><b>${esc(m.n)} <small>🌐</small></b><i class="rk">🌐 لاعب حقيقي</i></div><div class="ml3"><em>Lv ${m.lv}</em><small>⚡ ${fmt(m.pw)}</small></div></div>`});
+   me.insertAdjacentHTML('afterend',html);
+   if(!me.querySelector('.ons'))me.insertAdjacentHTML('afterbegin','<i class="ons g" title="متصل"></i>');
+   bots.forEach(r=>{if(r.querySelector('.ons'))return;const n=(r.querySelector('.mn3 b')||{}).textContent||'';r.insertAdjacentHTML('afterbegin',`<i class="ons ${botOn(n)?'g':'r'}"></i>`)});
+  }catch(e){console.warn('memUI',e)}}})(batUI);
+ /* --- تقليل كلام البوتات في دردشة الكتيبة: رسالة بوت وحدة كل 4 دقايق بالكثير --- */
+ let lastBot=0;
+ addChat=(function(prev){return function(m){try{if(m&&!m.me&&S.bat&&m.n!=='النظام'&&!m.real){let bot=false;for(let j=0;j<20&&!bot;j++){if(memb(S.bat,j).n===m.n)bot=true}
+   if(bot){if(Date.now()-lastBot<240000||Math.random()<.5)return;lastBot=Date.now()}}}catch(e){}return prev.apply(this,arguments)}})(addChat);
+ /* --- ألوان الكتائب تتثبت قبل كل رسم + رقم الإصدار بسطر المزامنة --- */
+ cqUI=(function(prev){return function(){const r=prev.apply(this,arguments);try{const sy=document.querySelector('.cqsync span:last-child');if(sy&&!/v4/.test(sy.textContent))sy.insertAdjacentHTML('beforeend',' · '+GAME_V)}catch(e){}return r}})(cqUI);
 })();
 ;hud();checkQ();requestAnimationFrame(frame);
 
