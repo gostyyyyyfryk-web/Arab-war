@@ -2710,7 +2710,7 @@ cqDraw=function(){if(window._cqSk)return;const _LD=cqLD(),cv=$('cqc'),W=_LD?_LD[
  if(!_imF){x.globalCompositeOperation='lighter';x.filter='blur(4px)';x.globalAlpha=.8;x.drawImage(ec,0,0,W,H);x.filter='none';x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(ec,0,0,W,H)}x.restore();
  x.strokeStyle='#7fdcff';x.lineWidth=2;x.shadowColor='#36c8ff';x.shadowBlur=14;x.strokeRect(1,1,W-2,H-2);x.shadowBlur=0;
 if(!_imF)try{cqDecoDraw(x,W,H,L,pw,ph,Q)}catch(e){}
- const R=Math.max(17,W*.052);CQ_XY.forEach(([sx,sy],k)=>{const cx=sx*W,cy=sy*H,o=cqD()[k],col=o>=0?CQ_COL[o]:'#b4bcc6',hex=(rr)=>{x.beginPath();for(let a=0;a<6;a++){const an=Math.PI/6+a*Math.PI/3;x.lineTo(cx+Math.cos(an)*rr,cy+Math.sin(an)*rr)}x.closePath()};
+ const R=Math.max(17,W*.052);(window._cqNM?[]:CQ_XY).forEach(([sx,sy],k)=>{const cx=sx*W,cy=sy*H,o=cqD()[k],col=o>=0?CQ_COL[o]:'#b4bcc6',hex=(rr)=>{x.beginPath();for(let a=0;a<6;a++){const an=Math.PI/6+a*Math.PI/3;x.lineTo(cx+Math.cos(an)*rr,cy+Math.sin(an)*rr)}x.closePath()};
   cqHex(x,cx,cy,R,col,hex,CQ_T[k]=='a',k);
   {const t='★ '+CQ_PT[k],fy=cy+R*1.18;x.font='bold '+Math.round(R*.5)+'px Tahoma';const tw=x.measureText(t).width+10;x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=4;x.fillStyle='rgba(10,25,45,.88)';x.beginPath();x.roundRect?x.roundRect(cx-tw/2,fy-R*.33,tw,R*.66,R*.33):x.rect(cx-tw/2,fy-R*.33,tw,R*.66);x.fill();x.restore();x.strokeStyle='#ffd24d';x.lineWidth=1;x.stroke();x.fillStyle='#ffd24d';x.textAlign='center';x.textBaseline='middle';x.direction='ltr';x.fillText(t,cx,fy+1)}
   {const t=String(k+1).padStart(2,'0'),fy=cy-R*1.2,col2=cqD()[k]>=0?CQ_COL[cqD()[k]]:'#8a96a3';x.font='900 '+Math.round(R*.55)+'px Tahoma';const tw=x.measureText(t).width+12;x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=4;x.fillStyle=col2;x.beginPath();x.roundRect?x.roundRect(cx-tw/2,fy-R*.34,tw,R*.68,R*.2):x.rect(cx-tw/2,fy-R*.34,tw,R*.68);x.fill();x.restore();x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=1.2;x.stroke();x.fillStyle='#fff';x.lineWidth=2.5;x.strokeStyle='rgba(0,0,0,.7)';x.textAlign='center';x.textBaseline='middle';x.direction='ltr';x.strokeText(t,cx,fy+1);x.fillText(t,cx,fy+1)}
@@ -9177,7 +9177,7 @@ try{if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controlle
 (function(){
  const on=()=>{try{return !!(CLOUD.ok&&CLOUD.db&&CLOUD.user&&CLOUD.user.uid)}catch(e){return false}};
  const H=str=>{let h=2166136261;for(const ch of String(str)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
- window.GAME_V='v439';
+ window.GAME_V='v440';
  /* --- الحضور: كل دقيقة نكتب إننا متصلين --- */
  let beatT=0;async function beat(){try{if(!on()||!S.bat||document.hidden)return;beatT=Date.now();let pw=0;try{pw=myPower()}catch(e){}
   await CLOUD.db.collection('cqev').doc('on_'+CLOUD.user.uid).set({w:'on',b:S.bat.n,n:String(S.name||'القائد').slice(0,14),lv:lvl()|0,pw:pw|0,t:Date.now()})}catch(e){console.warn('beat',e)}}
@@ -9488,16 +9488,34 @@ document.head.insertAdjacentHTML('beforeend','<style>#ub .ucd .uhp,#ub .ucd .ust
 })();
 ;/* ===== v439: شريط ألوان تحت كل انعطاف (مين متقدم) + أفضل 3 لاعبين عند الضغط على الكتيبة + زيادة الأعلام بشكل سينمائي ===== */
 (function(){
- /* 1) شريط الألوان تحت كل انعطاف */
- cqDraw=(function(prev){return function(){const r=prev.apply(this,arguments);try{const c=S.cq,cv=$('cqc');if(!c||!cv||!c.h)return r;window.cqColFix&&cqColFix();
-   const W=parseFloat(cv.style.width),H=parseFloat(cv.style.height),x=cv.getContext('2d'),rd=cqRound(),R=Math.max(17,W*.052);x.save();x.setTransform(dpr,0,0,dpr,0,0);
-   CQ_XY.forEach(([sx,sy],k)=>{const cx=sx*W,cy=sy*H,tl=(c.h[k]&&c.h[k][rd])||{},E=Object.entries(tl).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]),tot=E.reduce((a,e)=>a+e[1],0);
-    const bw=R*2.1,bh=Math.max(5,R*.26),bx=cx-bw/2,by=cy+R*1.18+R*.4;
-    x.fillStyle='rgba(8,18,32,.92)';x.beginPath();x.roundRect?x.roundRect(bx-2,by-2,bw+4,bh+4,3):x.rect(bx-2,by-2,bw+4,bh+4);x.fill();
-    if(tot>0){let px=bx;E.forEach(([i,v])=>{const w=bw*v/tot;x.fillStyle=CQ_COL[i]||'#9aa6b2';x.fillRect(px,by,w,bh);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(px,by,w,bh*.4);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(px+w-1,by,1,bh);px+=w})}
-    else{for(let i=0;i<6;i++){x.fillStyle=i%2?'#3a4654':'#4a5868';x.fillRect(bx+i*bw/6,by,bw/6,bh)}}
-    x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1;x.strokeRect(bx-.5,by-.5,bw+1,bh+1)});
-   x.restore()}catch(e){console.warn('cqbar',e)}return r}})(cqDraw);
+ /* 1) بطاقات الانعطافات بشكل World at Arms: سداسي فيه الوحدة + لوحة «انعطاف NN» والنجوم + شريط ألوان مين متقدم */
+ window._cqNM=1;
+ const slant=(x,X,Y,w,h,s)=>{x.beginPath();x.moveTo(X+s,Y);x.lineTo(X+w,Y);x.lineTo(X+w-s,Y+h);x.lineTo(X,Y+h);x.closePath()};
+ cqDraw=(function(prev){return function(){const r=prev.apply(this,arguments);try{const c=S.cq,cv=$('cqc');if(!c||!cv)return r;window.cqColFix&&cqColFix();
+   const W=parseFloat(cv.style.width),H=parseFloat(cv.style.height),x=cv.getContext('2d'),rd=cqRound(),R=Math.max(17,W*.052),D=cqD();x.save();x.setTransform(dpr,0,0,dpr,0,0);x.direction='ltr';
+   CQ_XY.forEach(([sx,sy],k)=>{const cx=sx*W,cy=sy*H,o=D[k],own=o>=0,col=own?(CQ_COL[o]||'#9aa6b2'):'#c9d2dc',mine=o==0&&c.tr[0]&&c.tr[0].me,sel=typeof cqSel!='undefined'&&cqSel==k;
+    const Rh=R*1.02,cw=R*4.3,ph=R*1.34,hx=cx-cw/2+Rh,px0=hx+Rh*.35,pw=cx+cw/2-px0,py=cy-ph/2;
+    /* اللوحة */
+    x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=6;x.shadowOffsetY=2;slant(x,px0,py,pw,ph,ph*.32);
+    let g=x.createLinearGradient(0,py,0,py+ph);if(mine){g.addColorStop(0,'#e0302a');g.addColorStop(1,'#8e0f0c')}else{g.addColorStop(0,'#3a4048');g.addColorStop(1,'#1b1f25')}x.fillStyle=g;x.fill();x.restore();
+    x.save();slant(x,px0,py,pw,ph,ph*.32);x.clip();x.strokeStyle=mine?'rgba(255,255,255,.12)':'rgba(255,255,255,.06)';x.lineWidth=R*.28;for(let t=-ph;t<pw+ph;t+=R*.62){x.beginPath();x.moveTo(px0+t,py+ph);x.lineTo(px0+t+ph,py);x.stroke()}x.restore();
+    slant(x,px0,py,pw,ph,ph*.32);x.lineWidth=sel?2.4:1.4;x.strokeStyle=sel?'#fff':'rgba(235,242,250,.9)';x.stroke();
+    /* النص */
+    const tx=px0+Rh*.75+(pw-Rh*.75)/2;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.strokeStyle='rgba(0,0,0,.75)';x.lineWidth=3;
+    x.font='900 '+Math.round(R*.5)+'px Tahoma';const t1='انعطاف '+String(k+1).padStart(2,'0');x.direction='rtl';x.strokeText(t1,tx,py+ph*.3);x.fillText(t1,tx,py+ph*.3);
+    x.direction='ltr';x.font='900 '+Math.round(R*.56)+'px Tahoma';const t2=String(CQ_PT[k]);const tw=x.measureText(t2).width;x.strokeText(t2,tx-R*.28,py+ph*.73);x.fillText(t2,tx-R*.28,py+ph*.73);
+    x.font=Math.round(R*.6)+'px Tahoma';x.fillStyle='#ffd21a';x.strokeText('★',tx-R*.28+tw/2+R*.34,py+ph*.72);x.fillText('★',tx-R*.28+tw/2+R*.34,py+ph*.72);
+    /* شريط الألوان تحت اللوحة */
+    const tl=(c.h&&c.h[k]&&c.h[k][rd])||{},E=Object.entries(tl).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]),tot=E.reduce((a,e)=>a+e[1],0),bx=px0+Rh*.55,bw=pw-Rh*.55-ph*.32,bh=Math.max(4,R*.22),by=py+ph+1;
+    x.fillStyle='rgba(10,16,24,.95)';x.fillRect(bx-1,by-1,bw+2,bh+2);
+    if(tot>0){let p=bx;E.forEach(([i,v])=>{const w=bw*v/tot;x.fillStyle=CQ_COL[i]||'#9aa6b2';x.fillRect(p,by,w-1,bh);x.fillStyle='rgba(255,255,255,.3)';x.fillRect(p,by,w-1,bh*.4);p+=w})}else{for(let i=0;i<5;i++){x.fillStyle=i%2?'#59636f':'#79838f';x.fillRect(bx+i*bw/5,by,bw/5-1,bh)}}
+    /* السداسي */
+    const hex=rr=>{x.beginPath();for(let a=0;a<6;a++){const an=a*Math.PI/3;x.lineTo(hx+Math.cos(an)*rr,cy+Math.sin(an)*rr)}x.closePath()};
+    x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=6;hex(Rh);x.fillStyle=own?col:'#d9dee4';x.fill();x.restore();
+    hex(Rh*.84);let hg=x.createLinearGradient(hx,cy-Rh,hx,cy+Rh);hg.addColorStop(0,'#f4f6f8');hg.addColorStop(1,'#aeb6bf');x.fillStyle=hg;x.fill();
+    x.save();hex(Rh*.84);x.clip();try{const ic=cqIco(CQ_T[k]=='a');if(ic){const s2=Rh*1.75,ar=ic.width/ic.height;x.drawImage(ic,hx-s2*ar/2,cy-s2/2,s2*ar,s2)}}catch(e){}x.restore();
+    hex(Rh);x.lineWidth=sel?2.6:1.6;x.strokeStyle=sel?'#fff':(own?col:'#ffffff');x.stroke()});
+   x.restore()}catch(e){console.warn('cqcard',e)}return r}})(cqDraw);
  /* 2) أفضل 3 لاعبين عند الضغط على الكتيبة في الترتيب */
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#cqdl [data-cqtop]');if(!t)return;e.stopImmediatePropagation();e.preventDefault();try{cqTopShow(+t.dataset.cqtop)}catch(x){console.warn(x)}},true);
  /* 3) زيادة الأعلام بشكل سينمائي بعد معركة النزاع */
