@@ -8579,7 +8579,7 @@ cv.addEventListener('click',e=>{if(typeof mode!='undefined'&&mode&&!$('cfm').off
  document.addEventListener('click',e=>{if(bypass)return;const el=e.target.closest&&e.target.closest('button,[data-buy],[data-b],[data-k],.buy,.bb');if(!el||el.closest('#stcf'))return;if(el.disabled)return;const n=costOf(el);if(!n)return;
   e.stopImmediatePropagation();e.preventDefault();pend=el;$('stU').textContent=LANG=='en'?'USE':'استخدم';$('stN').textContent=LANG=='en'?'Cancel':'إلغاء';$('stY').textContent=LANG=='en'?'OK':'موافق';$('stN0').textContent=fmt(n);$('stcf').style.display='flex';try{snd('click')}catch(x){}},true);
  $('stN').onclick=()=>{pend=null;$('stcf').style.display='none';try{snd('click')}catch(x){}};
- $('stY').onclick=()=>{const el=pend;pend=null;$('stcf').style.display='none';if(!el)return;bypass=true;try{el.click()}finally{bypass=false}};
+ $('stY').onclick=()=>{let el=pend;pend=null;$('stcf').style.display='none';if(!el)return;if(!el.isConnected){try{const at=[...el.attributes].filter(x=>x.name.startsWith('data-'));if(at.length){const sel=el.tagName.toLowerCase()+at.map(x=>'['+x.name+'="'+CSS.escape(x.value)+'"]').join('');const n=document.querySelector(sel);if(n)el=n}}catch(e){}}bypass=true;try{el.click()}finally{bypass=false}};
 })();
 
 ;/* ===== v382: صور المول وبيت المواطن والاستخبارات ===== */
@@ -9177,7 +9177,7 @@ try{if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controlle
 (function(){
  const on=()=>{try{return !!(CLOUD.ok&&CLOUD.db&&CLOUD.user&&CLOUD.user.uid)}catch(e){return false}};
  const H=str=>{let h=2166136261;for(const ch of String(str)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
- window.GAME_V='v435';
+ window.GAME_V='v437';
  /* --- الحضور: كل دقيقة نكتب إننا متصلين --- */
  let beatT=0;async function beat(){try{if(!on()||!S.bat||document.hidden)return;beatT=Date.now();let pw=0;try{pw=myPower()}catch(e){}
   await CLOUD.db.collection('cqev').doc('on_'+CLOUD.user.uid).set({w:'on',b:S.bat.n,n:String(S.name||'القائد').slice(0,14),lv:lvl()|0,pw:pw|0,t:Date.now()})}catch(e){console.warn('beat',e)}}
@@ -9448,6 +9448,25 @@ document.head.insertAdjacentHTML('beforeend','<style>#ub .ucd .uhp,#ub .ucd .ust
   B._fate=Math.random()<p?big:1-big;B._fp=[Math.round(me),Math.round(op),Math.round(p*100)]};
  /* حماية إضافية: لو قوتك ضعف العدو أو أكثر ولسه جيشك حي، النتيجة نصر */
  endB2=(function(prev){return function(w){try{const B=B2;if(B&&B._quit){B._fate=1;B.draw=false;return prev.call(this,false)}}catch(e){}try{const B=B2;if(B&&!B.war&&!B.replay&&!B.train&&!B._quit&&B._fp&&B._fp[0]>=B._fp[1]*2&&B.u.some(u=>!u.s&&u.hp>0)){w=true;B._fate=0}}catch(e){}return prev.call(this,w)}})(endB2);
+})();
+;/* ===== v437: زر المكافأة اليومية مضيء + ترتيب النزاع مبسّط ونقاط واضحة ===== */
+(function(){
+ document.head.insertAdjacentHTML('beforeend',`<style>
+ html body #dly #dlyc{position:relative;border-radius:12px!important;box-shadow:0 0 0 2px #fff6c8,0 0 14px 4px #ffd24daa,0 0 28px 8px #ff9a1a66!important;animation:dlyG 1.4s ease-in-out infinite;color:#fff!important;font-weight:900!important;text-shadow:0 1px 3px #000!important}
+ html body #dly #dlyc.rdy{background:linear-gradient(#5fd13a,#2a8a12)!important}
+ html body #dly #dlyc.dn{background:linear-gradient(#4a5a6a,#2a3440)!important;animation:none;box-shadow:0 0 0 2px #9fb3c8,0 0 8px 2px #9fb3c866!important}
+ @keyframes dlyG{0%,100%{box-shadow:0 0 0 2px #fff6c8,0 0 12px 3px #ffd24d99,0 0 22px 6px #ff9a1a55}50%{box-shadow:0 0 0 3px #fff,0 0 22px 8px #ffd24d,0 0 40px 14px #ff9a1a88}}
+ #cqdl .cqr.me{box-shadow:0 0 0 3px #fff,0 0 18px 5px #ffd86a!important;animation:cqMe 1.6s ease-in-out infinite;position:relative;z-index:1}
+ @keyframes cqMe{0%,100%{box-shadow:0 0 0 3px #fff,0 0 14px 3px #ffd86a}50%{box-shadow:0 0 0 3px #fff,0 0 26px 9px #ffd86a}}
+ #cqdl .cqsc b{font-size:22px}</style>`);
+ dlyShow=(function(prev){return function(){const r=prev.apply(this,arguments);try{const c=$('dlyc'),st=dlyState();if(c){c.classList.toggle('rdy',!!st.ready);c.classList.toggle('dn',!st.ready)}}catch(e){}return r}})(dlyShow);
+ /* النقاط: كل جولة تُصرف نجوم الانعطافات اللي كانت الكتيبة مسيطرة عليها في هالجولة (الظاهرة على الخريطة) */
+ cqPay=function(c){if(!c||!c.rd)return;const D=c.disp||c.own;D.forEach((o,k)=>{if(o>=0&&c.tr[o])c.tr[o].p=(c.tr[o].p||0)+CQ_PT[k]})};
+ const RK=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع'];
+ cqDrw=function(){const c=S.cq;if(!c)return;const L=cqRank().slice().sort((a,b)=>b.p-a.p||b.h-a.h||b.f-a.f);
+  $('cqdl').innerHTML=`<div class="cqdt">🏆 ترتيب النزاع ${cqActive()?'· الجولة '+cqRound()+'/'+CQ_N:''}</div>`+L.map((r,k)=>{const t=c.tr[r.i];return `<div class="cqr${t.me?' me':''}" style="--c:${CQ_COL[r.i]}"><span class="cqk">${RK[k]||k+1}</span>${embImg(t.e,30)}<span class="cqn">${esc(t.n)}<small>${r.n} انعطاف</small></span><span class="cqsc"><span><i class="cqstr">★</i><b>${r.h}</b></span><span class="tot"><small>المجموع</small><b>${r.p}</b></span></span></div>`}).join('')+
+  `<div class="cqdt" style="margin-top:8px"><small>★ = نجوم الانعطافات اللي تسيطر عليها كتيبتك هالجولة · تنضاف للمجموع بنهاية الجولة</small></div>`};
+ try{if(S.cq){cqForce&&cqForce();cqSim()}}catch(e){}
 })();
 ;hud();checkQ();requestAnimationFrame(frame);
 
