@@ -1729,7 +1729,7 @@ function bubbleOverlay(t){BUB=[];if(VISIT)return;const m=main;
   if(k=='restaurant'||k=='oil'){luxBub(m,x,y,t,k,k=='restaurant'?'+'+fmt(n*8000):'+'+n*5+' نفط');BUB.push({x,y,r:r+10,b});return}m.fillStyle='#fff';m.beginPath();m.arc(x,y,r,0,7);m.moveTo(x-6,y+r-2);m.lineTo(x,y+r+9);m.lineTo(x+6,y+r-2);m.fill();m.strokeStyle='#3fae2a';m.lineWidth=3;m.beginPath();m.arc(x,y,r,0,7);m.stroke();
   if(k=='restaurant')coinIcon(m,x,y,11);else if(k=='oil')barrelIcon(m,x,y,10);else{const c=k=='armory'?'wpn':BC[k],ks=Object.keys(S.rd[c]).filter(q=>S.rd[c][q]>0),top=c=='wpn'?ks.sort((a,b)=>PWK(b).g-PWK(a).g)[0]:ks.sort((a,b)=>UN.find(u=>u.k==b).g-UN.find(u=>u.k==a).g)[0];
    if(c=='wpn')m.drawImage(PWI[top],x-14,y-14,28,28);else m.drawImage(SP[top],x-17,y-16,34,31)}
-  const lab=k=='restaurant'?'+'+fmt(n*8000):k=='oil'?'+'+n*5:'×'+n;m.font='bold 12px Tahoma';const w=m.measureText(lab).width+10;m.fillStyle='#3fae2a';rrp(m,x+r-8,y-r-6,w,17,8);m.fill();m.fillStyle='#fff';m.textAlign='center';m.textBaseline='middle';m.fillText(lab,x+r-8+w/2,y-r+3);
+  const lab=k=='restaurant'?'+'+fmt(n*8000):k=='oil'?'+'+n*5:(({inf:'جندي',arm:'مدرعة',air:'طائرة',wpn:'سلاح'}[k=='armory'?'wpn':BC[k]]||'')+' '+n);m.font='bold 13px Tahoma';const w=m.measureText(lab).width+10;m.fillStyle='#3fae2a';rrp(m,x+r-8,y-r-6,w,17,8);m.fill();m.fillStyle='#fff';m.textAlign='center';m.textBaseline='middle';m.fillText(lab,x+r-8+w/2,y-r+3);
   BUB.push({x,y,r:r+8,b})});
  for(let i=FLT.length-1;i>=0;i--){const f=FLT[i],a=(t-f.t0)/1400;if(a>1){FLT.splice(i,1);continue}m.globalAlpha=1-a*a;m.font='bold 15px Tahoma';m.textAlign='center';m.lineWidth=3;m.strokeStyle='#000a';const y=f.y-a*50;fltDraw(m,f,y);m.globalAlpha=1}}
 jet=(function(prev){return function(t){prev(t);try{bubbleOverlay(t)}catch(e){if(!bubbleOverlay.e){bubbleOverlay.e=1;console.log('bub err',e)}}}})(jet);
@@ -8538,7 +8538,7 @@ cv.addEventListener('click',e=>{if(typeof mode!='undefined'&&mode&&!$('cfm').off
  let tgt=null;const hide=()=>{$('slcf').style.display='none';tgt=null};
  $('mvsl').onclick=()=>{if(!MOVE)return;const b=MOVE.b,D=DEF[b[0]];if(b[0]=='hq'){snd('click');return toast('⛔ لا يمكن بيع مقر القيادة')}tgt=b;const val=Math.floor((D.c||0)*.5);$('slT').textContent='تبي تبيع '+D.n+' مقابل '+fmt(val)+' ذهب؟';$('slcf').style.display='flex';try{trDOM($('slcf'))}catch(e){}snd('click')};
  $('slN').onclick=()=>{snd('click');hide()};
- $('slY').onclick=()=>{const b=tgt;hide();if(!b)return;const D=DEF[b[0]],val=Math.floor((D.c||0)*.5),i=S.b.indexOf(b);if(i<0)return;S.b.splice(i,1);S.m+=val;if(MOVE&&MOVE.b===b)MOVE=null;try{selectB(null)}catch(e){}save();hud();try{_bakeQ()}catch(e){}snd('build');toast('✅ تم بيع '+D.n+' · +'+fmt(val)+' ذهب')};
+ $('slY').onclick=()=>{const b=tgt;hide();if(!b)return;const D=DEF[b[0]],val=Math.floor((D.c||0)*.5),i=S.b.indexOf(b);if(i<0)return;try{const ps=[[0,0],[D.w,0],[0,D.d],[D.w,D.d]].map(([a2,c2])=>P(b[1]+a2,b[2]+c2,0)),xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);_landRgn=[Math.min(...xs)-90,Math.min(...ys)-280,Math.max(...xs)-Math.min(...xs)+180,Math.max(...ys)-Math.min(...ys)+360];_landBuyT=performance.now()+2000}catch(e){}S.b.splice(i,1);S.m+=val;if(MOVE&&MOVE.b===b)MOVE=null;try{selectB(null)}catch(e){}save();hud();try{_bakeQ()}catch(e){}snd('build');toast('✅ تم بيع '+D.n+' · +'+fmt(val)+' ذهب')};
  Object.assign(EN,{'💰 بيع المبنى':'💰 Sell building','تبي تبيع':'Sell','مقابل':'for','ذهب؟':'gold?','بيع':'Sell','↻ تم تدوير المبنى':'↻ Building rotated','↻ رجع المبنى لاتجاهه الأصلي':'↻ Building direction restored'});_ERE=null;_tc.clear();
 })();
 
@@ -9177,7 +9177,7 @@ try{if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controlle
 (function(){
  const on=()=>{try{return !!(CLOUD.ok&&CLOUD.db&&CLOUD.user&&CLOUD.user.uid)}catch(e){return false}};
  const H=str=>{let h=2166136261;for(const ch of String(str)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
- window.GAME_V='v442';
+ window.GAME_V='v443';
  /* --- الحضور: كل دقيقة نكتب إننا متصلين --- */
  let beatT=0;async function beat(){try{if(!on()||!S.bat||document.hidden)return;beatT=Date.now();let pw=0;try{pw=myPower()}catch(e){}
   await CLOUD.db.collection('cqev').doc('on_'+CLOUD.user.uid).set({w:'on',b:S.bat.n,n:String(S.name||'القائد').slice(0,14),lv:lvl()|0,pw:pw|0,t:Date.now()})}catch(e){console.warn('beat',e)}}
@@ -9549,6 +9549,42 @@ document.head.insertAdjacentHTML('beforeend','<style>#ub .ucd .uhp,#ub .ucd .ust
  #cqv .wa3a h3{font-size:15px!important;white-space:nowrap!important;overflow:visible!important;letter-spacing:0!important}
  </style>`);
  cqOpen=(function(prev){return function(k){const r=prev.apply(this,arguments);try{document.querySelectorAll('#cqv .wa4r').forEach(x=>x.classList.toggle('mine',!!x.querySelector('.nm.me')))}catch(e){}return r}})(cqOpen);
+})();
+;/* ===== v443: التدريب يكمل واللعبة مقفلة + الدعم + تنويع الغنائم + ملخص قوة الجيش ===== */
+(function(){
+ /* 1) التدريب والإنتاج يكمل حتى لو اللعبة مقفلة أو بالخلفية */
+ function catchUp(E){if(!(E>0))return 0;let done=0;
+  try{['inf','arm','air'].forEach(c=>{if(!(nb(c)>0))return;S.tq=S.tq.filter(q=>{const u=UN.find(x=>x.k==q.k);if(!u||u.c!=c)return true;q.left-=E;if(q.left<=0){S.rd[c][q.k]=(S.rd[c][q.k]||0)+1;done++;return false}return true})})}catch(e){}
+  try{const lanes=S.b.filter(b=>b[0]=='armory'&&!(b[5]>Date.now())).length;let T=E;
+   if(lanes>0){while(T>0&&S.wq.length){const L=S.wq.slice(0,lanes),d=Math.min(T,Math.min(...L.map(q=>Math.max(0,q.left))));L.forEach(q=>q.left-=d);T-=d;S.wq=S.wq.filter(q=>{if(q.left<=0){S.rd.wpn[q.k]=(S.rd.wpn[q.k]||0)+1;done++;return false}return true});if(d<=0&&!L.some(q=>q.left<=0))break}}
+   else{while(T>0&&S.wq.length){const q=S.wq[0];if(!['srk','msl'].includes(baseOf(q.k))||tierOf(q.k)==2)break;const d=Math.min(T,Math.max(0,q.left));q.left-=d;T-=d;if(q.left<=0){S.wq.shift();S.pw[q.k]=(S.pw[q.k]||0)+1;done++}else break}}}catch(e){}
+  try{let T=E;while(T>0&&S.wq2&&S.wq2.length){const q=S.wq2[0],d=Math.min(T,Math.max(0,q.left));q.left-=d;T-=d;if(q.left<=0){S.wq2.shift();S.pw[q.k]=(S.pw[q.k]||0)+1;done++}else break}}catch(e){}
+  return done}
+ function tick(){try{const n=Date.now();if(!S.qT){S.qT=S.ts||n}const gap=(n-S.qT)/1000;S.qT=n;if(gap>2.5){const E=Math.min(gap-1,30*86400),d=catchUp(E);if(d>0){save();if(E>60)setTimeout(()=>toast('✅ خلص تدريب '+d+' أثناء غيابك — اجمعها من فوق المباني'),1500)}}}catch(e){}}
+ setInterval(tick,1000);setTimeout(tick,300);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){S.qT=Date.now();try{save()}catch(e){}}else tick()});
+ /* 2) إيميل الدعم في الإعدادات */
+ const SUP='oneonefife@gmail.com';
+ function addSup(){const p=$('sett');if(!p||p.querySelector('.supml'))return;const box=p.querySelector('.pc,.sbox,div')||p;box.insertAdjacentHTML('beforeend',`<div class="supml" style="margin:10px 6px 4px;padding:10px;border-radius:10px;background:#0b2240;border:1px solid #d9b45a;text-align:center;direction:rtl"><b style="color:#ffd86a;display:block;margin-bottom:4px">📧 الدعم الفني</b><a href="mailto:${SUP}" style="color:#7fd0ff;font-weight:800;font-size:15px;text-decoration:none;direction:ltr;display:inline-block">${SUP}</a><button class="supcp" style="display:block;margin:8px auto 0;padding:6px 14px;border-radius:8px;border:0;background:#2a6e9e;color:#fff;font:inherit;font-weight:800">نسخ الإيميل</button></div>`);
+  p.querySelector('.supcp').onclick=e=>{e.stopPropagation();try{navigator.clipboard.writeText(SUP);toast('✅ تم نسخ الإيميل')}catch(x){toast(SUP)}}}
+ show=(function(prev){return function(n){const r=prev.apply(this,arguments);if(n=='sett')setTimeout(addSup,60);if(n=='map')setTimeout(addPw,120);return r}})(show);
+ /* 3) تنويع غنائم الخصوم في خريطة الحرب */
+ const L0=opLoot;opLoot=function(o){const v=L0(o);if(!o)return v;let h=0;const s=(o.n||'')+'|'+(o.lv||0)+'|'+(o.cl||'');for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;const f=.55+(Math.abs(h)%1000)/1000*1.05;return Math.max(1000,Math.round(v*f/100)*100)};
+ /* 4) زر ملخص قوة الجيش في خريطة الحرب */
+ function pwInfo(){const cnt=f=>Object.entries(S.u||{}).reduce((a,[k,n])=>{const u=UN.find(x=>x.k==k);return a+(u&&f(u)?n:0)},0),tot=f=>Object.entries(S.u||{}).reduce((a,[k,n])=>{const u=UN.find(x=>x.k==k);return a+(u&&f(u)?upw(u)*n:0)},0);
+  const b6=f=>{try{return Math.round(top7P(f))}catch(e){return 0}};const R=[['🪖','المشاة',u=>u.c=='inf'],['🛡️','المدرعات',u=>u.c=='arm'],['✈️','الجوي',u=>u.c=='air']];
+  let o=$('pwsum');if(o)o.remove();document.body.insertAdjacentHTML('beforeend',`<div id="pwsum" style="position:fixed;inset:0;z-index:9990;background:#000b;display:flex;align-items:center;justify-content:center;direction:rtl"><div style="width:min(90vw,360px);background:radial-gradient(ellipse at 50% 0,#1f4f7e,#0b2240 60%,#06152a);border:2px solid #d9b45a;border-radius:16px;padding:16px;color:#fff">
+   <h3 style="margin:0 0 10px;text-align:center;color:#ffd86a">📊 ملخص قوة جيشك</h3>
+   <div style="display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;font-size:14px;align-items:center"><small style="color:#9cc">النوع</small><small style="color:#9cc">العدد</small><small style="color:#9cc">القوة</small>
+   ${R.map(([i,n,f])=>`<b>${i} ${n}</b><span>${fmt(cnt(f))}</span><b style="color:#ffd86a">${fmt(Math.round(tot(f)))}</b>`).join('')}</div>
+   <div style="margin-top:12px;padding:10px;border-radius:10px;background:#0006;font-size:14px;line-height:1.9">
+    <div>⚔️ قوة المعركة الأرضية (أفضل 6): <b style="color:#7ee787">${fmt(b6(u=>u.c!='air'))}</b></div>
+    <div>✈️ قوة المعركة الجوية (أفضل 6): <b style="color:#7fd0ff">${fmt(b6(u=>u.c=='air'))}</b></div>
+    <div>🎖️ القوة الكلية: <b style="color:#ffd86a">${fmt(Math.round(tot(()=>1)))}</b></div></div>
+   <button style="width:100%;margin-top:12px;padding:10px;border-radius:10px;border:0;background:linear-gradient(#5fd13a,#2a8a12);color:#fff;font:inherit;font-weight:900;font-size:15px">تمام</button></div></div>`);
+  o=$('pwsum');o.onclick=e=>{if(e.target===o||e.target.tagName=='BUTTON')o.remove()};try{snd('click')}catch(e){}}
+ window.pwInfo=pwInfo;
+ function addPw(){const m=$('map');if(!m||$('mpw'))return;m.insertAdjacentHTML('beforeend','<button id="mpw" style="position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:30;width:78px;padding:8px 4px;border-radius:14px;border:2px solid #ffd86a;background:linear-gradient(#1f4f7e,#0b2240);color:#fff;font:inherit;font-weight:900;font-size:12px;line-height:1.3;box-shadow:0 3px 8px #000a">📊<br>قوة جيشي</button>');$('mpw').onclick=e=>{e.stopPropagation();pwInfo()}}
 })();
 ;hud();checkQ();requestAnimationFrame(frame);
 
