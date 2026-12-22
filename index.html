@@ -7476,7 +7476,7 @@ document.head.insertAdjacentHTML('beforeend','<style>#msn .oi2{color:#ffb070;fon
   q.forEach(d=>{if(d.id===CLOUD.user.uid)return;const x=d.data();if(!x||!x.cqe||x.cqe.w!==S.cq.wk||x.cqe.b!==S.bat.n||!Array.isArray(x.cqe.e))return;
    x.cqe.e.forEach(a=>{if(typeof a=='string')a=a.split(',');if(Array.isArray(a)&&a.length>=4)R.push({t:+a[0],k:a[1]|0,ok:+a[2]?1:0,fl:Math.min(99,a[3]|0),o:a[4]=='o'?1:0,u:d.id,n:clean(x.n||'لاعب',14)})})});
   const sig=JSON.stringify(R.map(e=>[e.u,e.t]));if(sig!==JSON.stringify((S.cq.rev||[]).map(e=>[e.u,e.t]))){S.cq.rev=R;lastSig='';cqSim();if($('cnq').style.display=='block')cqUI(true)}}catch(e){console.warn('cqsync',e)}}
- setInterval(pullMates,45000);setTimeout(pullMates,6000);
+ setInterval(()=>{if(!document.hidden)pullMates()},300000);setTimeout(pullMates,6000);
  setInterval(()=>{try{if(S.cq&&S.cq.ev&&S.cq.ev.length&&cqActive())pubUp(true)}catch(e){}},300000);
  lastSig='';try{if(S.cq&&cqActive()){cqSim()}}catch(e){console.warn(e)}
 })();
@@ -7611,7 +7611,7 @@ endB2=(function(prev){return function(w){const cq=B2&&B2.cq!=null,m0=S.m,d0=S.md
   q.forEach(d=>{if(d.id===CLOUD.user.uid)return;const x=d.data();if(!x||!x.cqe||x.cqe.w!==S.cq.wk||!G.includes(x.cqe.b)||!Array.isArray(x.cqe.e))return;
    x.cqe.e.forEach(a=>{if(typeof a=='string')a=a.split(',');if(Array.isArray(a)&&a.length>=4)R.push({t:+a[0],k:a[1]|0,ok:+a[2]?1:0,fl:Math.min(99,a[3]|0),o:a[4]=='o'?1:0,u:d.id,n:clean(x.n||'لاعب',14),b:x.cqe.b})})});
   const sg=R.map(e=>e.u+e.t).sort().join();if(sg!==(S.cq.rev2||[]).map(e=>e.u+e.t).sort().join()){S.cq.rev2=R;lastSig='';cqSim();if($('cnq').style.display=='block')cqUI(true);try{cqRefresh()}catch(e){}}}catch(e){console.warn('cqpull',e)}}
- setInterval(()=>pullAll(),20000);setTimeout(()=>pullAll(true),5000);
+ setInterval(()=>{if(!document.hidden)pullAll()},300000);setTimeout(()=>pullAll(true),5000);
  show=(function(prev){return function(n){const r=prev.apply(this,arguments);if(n=='cnq')pullAll(true);return r}})(show);
  lastSig='';try{if(S.cq)cqSim()}catch(e){console.warn(e)}
 })();
@@ -9105,8 +9105,9 @@ try{cloudGoogle=(function(prev){return function(){const u=navigator.userAgent||'
  let Q=[],qn=0,lastPush='',lastG='',syncT=0;
  async function pushQ(force){try{if(!on()||!S.cq||!S.bat||!cqActive())return;const c=S.cq,e=(c.ev||[]).filter(x=>x.t>=c.wk).slice(-200).map(enc),sig=c.wk+'|'+e.join(';');if(!force&&sig===lastPush)return;
   await CLOUD.db.collection('cqev').doc(c.wk+'_'+CLOUD.user.uid).set({w:c.wk,b:S.bat.n,n:String(S.name||'القائد').slice(0,14),e,t:Date.now()});lastPush=sig}catch(e){console.warn('cqpush',e)}}
- async function pullQ(){try{if(!on()||!S.cq||!cqActive())return;const c=S.cq,G=(window.cqGroup&&cqGroup())||[];
-  const q=await CLOUD.db.collection('cqev').where('w','==',c.wk).limit(500).get();const R=[];let n=0;
+ let qUn=null,qWk=0;function listenQ(){try{const ok=on()&&S.cq&&cqActive()&&!document.hidden;if(!ok){if(qUn){try{qUn()}catch(_){}qUn=null}return}if(qUn&&qWk==S.cq.wk)return;if(qUn){try{qUn()}catch(_){}}qWk=S.cq.wk;qUn=CLOUD.db.collection('cqev').where('w','==',qWk).limit(500).onSnapshot(q=>procQ(q),e=>{console.warn('cqlisten',e);qUn=null})}catch(e){console.warn('listenQ',e)}}
+ async function pullQ(){try{if(!on()||!S.cq||!cqActive())return;listenQ();if(qUn)return;const q=await CLOUD.db.collection('cqev').where('w','==',S.cq.wk).limit(500).get();procQ(q)}catch(e){console.warn('cqpull2',e)}}
+ function procQ(q){try{if(!S.cq)return;const c=S.cq,G=(window.cqGroup&&cqGroup())||[];const R=[];let n=0;
   q.forEach(d=>{const x=d.data(),u=d.id.split('_').slice(1).join('_');if(!x||u===CLOUD.user.uid||!G.includes(x.b)||!Array.isArray(x.e))return;n++;
    x.e.forEach(a=>{a=String(a).split(',');if(a.length>=4)R.push({t:+a[0],k:a[1]|0,ok:+a[2]?1:0,fl:Math.min(99,a[3]|0),o:a[4]=='o'?1:0,u,n:String(x.n||'لاعب').slice(0,14),b:x.b,_q:1})})});
   qn=n;syncT=Date.now();const s1=R.map(e=>e.u+e.t).sort().join(),s0=Q.map(e=>e.u+e.t).sort().join();if(s1!==s0){Q=R;try{cqForce()}catch(e){}cqSim();if($('cnq').style.display=='block')cqUI(true);try{cqRefresh()}catch(e){}}}catch(e){console.warn('cqpull2',e)}}
@@ -9115,7 +9116,7 @@ try{cloudGoogle=(function(prev){return function(){const u=navigator.userAgent||'
    const g=((window.cqGroup&&cqGroup())||[]).join(',');if(g!==lastG){lastG=g;try{cqForce()}catch(e){}}}}catch(e){}return prev.apply(this,arguments)}})(cqSim);
  /* بعد كل معركة نزاع نرسل فوراً */
  endB2=(function(prev){return function(){const k=B2&&B2.cq;const r=prev.apply(this,arguments);if(k!=null)setTimeout(()=>pushQ(true),800);return r}})(endB2);
- setInterval(()=>{pushQ();pullQ()},15000);setTimeout(()=>{pushQ(true);pullQ()},5000);
+ setInterval(()=>{if(document.hidden){listenQ();return}pushQ();listenQ();if(!qUn)pullQ()},20000);document.addEventListener('visibilitychange',()=>setTimeout(listenQ,300));setTimeout(()=>{pushQ(true);pullQ()},5000);
  show=(function(prev){return function(n){const r=prev.apply(this,arguments);if(n=='cnq'){pullQ()}return r}})(show);
  /* رمز المزامنة: لو نفس الرمز عندك وعند صاحبك = تشوفون نفس الخريطة */
  window.cqCode=function(){try{const c=S.cq;if(!c||!c.own)return '----';const G=((window.cqGroup&&cqGroup())||[]).join(',');const own=c.own.map(o=>o<0?'-':c.tr[o]?c.tr[o].n:'?').join('|');let h=2166136261;for(const ch of G+'#'+own){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(16).slice(-4).toUpperCase()}catch(e){return '----'}};
@@ -9177,20 +9178,20 @@ try{if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controlle
 (function(){
  const on=()=>{try{return !!(CLOUD.ok&&CLOUD.db&&CLOUD.user&&CLOUD.user.uid)}catch(e){return false}};
  const H=str=>{let h=2166136261;for(const ch of String(str)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
- window.GAME_V='v453';
+ window.GAME_V='v454';
  /* --- الحضور: كل دقيقة نكتب إننا متصلين --- */
  let beatT=0;async function beat(){try{if(!on()||!S.bat||document.hidden)return;beatT=Date.now();let pw=0;try{pw=myPower()}catch(e){}
   await CLOUD.db.collection('cqev').doc('on_'+CLOUD.user.uid).set({w:'on',b:S.bat.n,n:String(S.name||'القائد').slice(0,14),lv:lvl()|0,pw:pw|0,t:Date.now()})}catch(e){console.warn('beat',e)}}
- setInterval(beat,60000);setTimeout(beat,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
+ setInterval(beat,240000);setTimeout(beat,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
  let RP={b:'',t:0,a:[]};window._RPget=()=>RP;window._pullRP=(f)=>pullRP(f);
- async function pullRP(force){try{if(!on()||!S.bat)return;if(Date.now()-beatT>55000)beat();if(!force&&RP.b==S.bat.n&&Date.now()-RP.t<30000)return;RP.t=Date.now();
+ async function pullRP(force){try{if(!on()||!S.bat)return;if(Date.now()-beatT>230000)beat();if(!force&&RP.b==S.bat.n&&Date.now()-RP.t<90000)return;RP.t=Date.now();
   const me=CLOUD.user.uid,M={};
   try{const q=await CLOUD.db.collection('pub').where('bat','==',S.bat.n).limit(60).get();q.forEach(d=>{const x=d.data();if(!x||!x.n||d.id===me)return;M[d.id]={n:String(x.n).slice(0,14),lv:x.lv|0,pw:x.pw|0,t:Math.max(0,(+x.t||0)-150000)}})}catch(e){}
   try{const q=await CLOUD.db.collection('cqev').where('b','==',S.bat.n).limit(150).get();q.forEach(d=>{const x=d.data();if(!x||x.w!='on'||!x.n)return;const u=d.id.slice(3);if(u===me)return;const o=M[u]||{};M[u]={n:String(x.n).slice(0,14),lv:x.lv|0||o.lv|0,pw:x.pw|0||o.pw|0,t:Math.max(+x.t||0,o.t||0)}})}catch(e){}
   const a=Object.values(M);
-  a.sort((x,y)=>y.t-x.t);const ch=JSON.stringify(a.map(x=>x.n+(Date.now()-x.t<150000)))!==JSON.stringify(RP.a.map(x=>x.n+(Date.now()-x.t<150000)));RP={b:S.bat.n,t:Date.now(),a};
+  a.sort((x,y)=>y.t-x.t);const ch=JSON.stringify(a.map(x=>x.n+(Date.now()-x.t<330000)))!==JSON.stringify(RP.a.map(x=>x.n+(Date.now()-x.t<330000)));RP={b:S.bat.n,t:Date.now(),a};
   if(ch&&$('bat').style.display=='block'&&btab=='mem')batUI()}catch(e){console.warn('pullRP',e)}}
- setInterval(()=>{if($('bat').style.display=='block'&&btab=='mem')pullRP()},30000);
+ setInterval(()=>{if(!document.hidden&&$('bat').style.display=='block'&&btab=='mem')pullRP()},120000);
  const botOn=n=>H(n+'|'+Math.floor(Date.now()/1200000))%100<40;
  document.head.insertAdjacentHTML('beforeend',`<style>.rlm{display:none!important}
  .mrow.mc3{position:relative}.ons{position:absolute;top:4px;left:4px;width:12px;height:12px;border-radius:3px;border:1.5px solid #0008;z-index:2}
@@ -9200,7 +9201,7 @@ try{if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controlle
    const me=P.querySelector('.mrow.me');if(!me)return;const bots=[...P.querySelectorAll('.mrow.mc3:not(.me):not(.rl)')];
    const imgs=bots.map(r=>{const i=r.querySelector('.mav3 img');return i?i.src:''}).filter(Boolean);
    const a=(RP.b==S.bat.n?RP.a:[]);let html='';
-   a.forEach(m=>{const live=Date.now()-m.t<150000,src=imgs.length?imgs[H(m.n)%imgs.length]:'';
+   a.forEach(m=>{const live=Date.now()-m.t<330000,src=imgs.length?imgs[H(m.n)%imgs.length]:'';
     html+=`<div class="mrow mc3 rl"><i class="ons ${live?'g':'r'}" title="${live?'متصل':'غير متصل'}"></i><div class="mav3">${src?`<img src="${src}">`:'👤'}</div><div class="mn3"><b>${esc(m.n)} <small>🌐</small></b><i class="rk">🌐 لاعب حقيقي</i></div><div class="ml3"><em>Lv ${m.lv}</em><small>⚡ ${fmt(m.pw)}</small></div></div>`});
    me.insertAdjacentHTML('afterend',html);
    if(!me.querySelector('.ons'))me.insertAdjacentHTML('afterbegin','<i class="ons g" title="متصل"></i>');
